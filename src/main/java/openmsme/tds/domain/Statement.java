@@ -1,0 +1,248 @@
+package openmsme.tds.domain;
+
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * One quarter's statement, compiled: its deductee rows, the challans they are
+ * allocated against, what reconciles and what does not, and the interest and
+ * fee the figures imply.
+ *
+ * <p>The reconciliation is the point of it. A statement is accepted and then
+ * processed against the challans actually credited to the deductor's account;
+ * when the rows allocated to a challan add up to more than the challan, that is
+ * a short payment and comes back as a demand. The tool refuses to call a
+ * statement ready while that is true.
+ */
+public record Statement(
+        Deductor deductor,
+        Quarter quarter,
+        FormType form,
+        LocalDate compiledOn,
+        LocalDate filedOn,
+        LocalDate due,
+        List<Row> rows,
+        List<ChallanLine> challans,
+        Totals totals,
+        List<Finding> findings) {
+
+    /** One deductee row with the challan it sits under and the interest it carries. */
+    public record Row(Deduction deduction, String name, Challan challan, LocalDate depositDue,
+                      long lateDeductionInterest, long lateDepositInterest, long daysLate) {
+
+        public long interest() {
+            return lateDeductionInterest + lateDepositInterest;
+        }
+    }
+
+    /** One challan with what has been allocated against it. */
+    public record ChallanLine(Challan challan, int rowCount, long allocated) {
+
+        /** What is left of the challan's tax, surcharge and cess; negative means a short payment. */
+        public long balance() {
+            return challan.deductionPart() - allocated;
+        }
+    }
+
+    public record Totals(long amountPaid, long tds, long surcharge, long cess, long deducted,
+                         long challanDeductionPart, long challanInterest, long challanFee,
+                         long interestDue, long feeDue) {
+    }
+
+    public boolean ready() {
+        return count(Finding.Severity.BLOCKER) == 0;
+    }
+
+    public int count(Finding.Severity severity) {
+        return (int) findings.stream().filter(f -> f.severity() == severity).count();
+    }
+
+    public static Statement compile(Book book, Quarter quarter, FormType form, LocalDate today) {
+        Params params = book.params();
+        List<Finding> findings = new ArrayList<>();
+        List<Row> rows = new ArrayList<>();
+
+        List<Deduction> mine = book.deductions().stream()
+                .filter(d -> d.form() == form && quarter.contains(d.deductionDate()))
+                .sorted(Comparator.comparing(Deduction::deductionDate).thenComparing(Deduction::id))
+                .toList();
+
+        Map<String, long[]> allocated = new LinkedHashMap<>();   // challan id -> {sum, count}
+        long amountPaid = 0;
+        long tds = 0;
+        long surcharge = 0;
+        long cess = 0;
+        long interestDue = 0;
+
+        for (Deduction d : mine) {
+            Deductee who = book.deductees().get(d.pan());
+            Challan challan = d.challanId().isEmpty() ? null : book.challans().get(d.challanId());
+            long lateDeduction = Interest.onLateDeduction(d, params);
+            long lateDeposit = challan == null ? 0 : Interest.onLateDeposit(d, challan.depositDate(), params);
+            LocalDate depositDue = Interest.depositDue(d.deductionDate(), params);
+            long days = challan == null ? 0 : Interest.daysLate(depositDue, challan.depositDate());
+            rows.add(new Row(d, who == null ? "" : who.name(), challan, depositDue,
+                    lateDeduction, lateDeposit, days));
+
+            amountPaid += d.amountPaid();
+            tds += d.tds();
+            surcharge += d.surcharge();
+            cess += d.cess();
+            interestDue += lateDeduction + lateDeposit;
+
+            if (who == null) {
+                findings.add(Finding.blocker(d.id(), "no deductee is recorded for PAN " + d.pan() + "."));
+            } else if (who.kind().form() != form) {
+                findings.add(Finding.blocker(d.id(), who.name() + " is recorded as a "
+                        + who.kind().name().toLowerCase() + ", whose deductions belong in Form "
+                        + who.kind().form().code() + ", not " + form.code() + "."));
+            }
+            if (!Pan.valid(d.pan())) {
+                findings.add(Finding.blocker(d.id(), "\"" + d.pan() + "\" is not the structure of a PAN"
+                        + " (five letters, four digits, one letter). The statement will not validate without one."));
+            }
+            if (challan == null) {
+                if (d.deducted() > 0) {
+                    findings.add(Finding.blocker(d.id(), "₹" + Money.rupees(d.deducted())
+                            + " is not allocated to any challan. Every rupee in the statement has to sit"
+                            + " under one."));
+                }
+            } else {
+                if (challan.form() != form) {
+                    findings.add(Finding.blocker(d.id(), "challan " + challan.reference()
+                            + " is recorded against Form " + challan.form().code() + ", not " + form.code() + "."));
+                }
+                if (challan.depositDate().isBefore(d.deductionDate())) {
+                    findings.add(Finding.blocker(d.id(), "the challan was deposited on " + challan.depositDate()
+                            + ", before tax was deducted on " + d.deductionDate() + "."));
+                }
+                long[] agg = allocated.computeIfAbsent(challan.id(), k -> new long[2]);
+                agg[0] += d.deducted();
+                agg[1]++;
+            }
+            if (d.amountPaid() > 0 && d.deducted() == 0) {
+                findings.add(Finding.warning(d.id(), "nothing was deducted from ₹" + Money.rupees(d.amountPaid())
+                        + " under s." + d.section() + ". Record the reason in the note — a certificate, a"
+                        + " declaration, or a threshold not yet crossed."));
+            }
+            if (lateDeduction > 0) {
+                findings.add(Finding.warning(d.id(), "paid or credited on " + d.creditDate() + " but deducted on "
+                        + d.deductionDate() + ": interest of ₹" + Money.rupees(lateDeduction)
+                        + " under s.201(1A)(i) (" + Interest.monthsOrPart(d.creditDate(), d.deductionDate())
+                        + " month(s) or part)."));
+            }
+            if (lateDeposit > 0) {
+                findings.add(Finding.warning(d.id(), "deposited " + days + " day(s) after the due date of "
+                        + depositDue + ": interest of ₹"
+                        + Money.rupees(lateDeposit) + " under s.201(1A)(ii) ("
+                        + Interest.monthsOrPart(d.deductionDate(), challan.depositDate())
+                        + " month(s) or part, from the date of deduction)."));
+            }
+        }
+
+        List<ChallanLine> lines = new ArrayList<>();
+        long challanDeductionPart = 0;
+        long challanInterest = 0;
+        long challanFee = 0;
+        for (Challan c : book.challans().values()) {
+            long[] agg = allocated.get(c.id());
+            boolean used = agg != null;
+            if (!used && (c.form() != form || !quarterOwnsChallan(c, quarter, params))) {
+                continue;   // a challan for another form or another quarter, with nothing of ours on it
+            }
+            long sum = used ? agg[0] : 0;
+            lines.add(new ChallanLine(c, used ? (int) agg[1] : 0, sum));
+            challanDeductionPart += c.deductionPart();
+            challanInterest += c.interest();
+            challanFee += c.fee();
+            if (sum > c.deductionPart()) {
+                findings.add(Finding.blocker(c.id(), "short payment: rows allocated to challan " + c.reference()
+                        + " add up to ₹" + Money.rupees(sum) + " but only ₹" + Money.rupees(c.deductionPart())
+                        + " was deposited as tax, surcharge and cess — ₹" + Money.rupees(sum - c.deductionPart())
+                        + " short."));
+            } else if (sum < c.deductionPart()) {
+                findings.add(Finding.warning(c.id(), "₹" + Money.rupees(c.deductionPart() - sum) + " of challan "
+                        + c.reference() + " is not allocated to any row in this statement."));
+            }
+            if (!c.bsrLooksValid()) {
+                findings.add(Finding.warning(c.id(), "\"" + c.bsrCode()
+                        + "\" is not a seven-digit BSR code. Take it from the challan counterfoil."));
+            }
+            if (c.serial().isEmpty()) {
+                findings.add(Finding.warning(c.id(), "challan deposited on " + c.depositDate()
+                        + " has no challan serial number."));
+            }
+        }
+        lines.sort(Comparator.comparing((ChallanLine l) -> l.challan().depositDate())
+                .thenComparing(l -> l.challan().id()));
+
+        long deducted = tds + surcharge + cess;
+        LocalDate due = quarter.statementDue(params);
+        LocalDate feeAsOf = book.filedOn(quarter, form) != null ? book.filedOn(quarter, form) : today;
+        long feeDue = deducted == 0 ? 0 : Interest.lateFilingFee(due, feeAsOf, deducted, params);
+
+        if (interestDue > challanInterest) {
+            findings.add(Finding.blocker("", "interest of ₹" + Money.rupees(interestDue)
+                    + " arises under s.201(1A) on these rows, but the challans in this statement carry only ₹"
+                    + Money.rupees(challanInterest) + " of interest. Deposit the difference before filing."));
+        }
+        if (feeDue > 0) {
+            String when = book.filedOn(quarter, form) != null
+                    ? "filed on " + book.filedOn(quarter, form) : "not filed yet, as of " + today;
+            findings.add(Finding.warning("", "the statement was due on " + due + " and is " + when + ": a fee of ₹"
+                    + Money.rupees(feeDue) + " arises under s.234E (₹" + Money.rupees(params.feePerDayPaise())
+                    + " a day, capped at the tax deductible). A late statement is usually not accepted until the"
+                    + " fee is deposited — confirm with the utility you file with."));
+            if (feeDue > challanFee) {
+                findings.add(Finding.warning("", "₹" + Money.rupees(feeDue - challanFee)
+                        + " of the s.234E fee is not yet in any challan in this statement."));
+            }
+        }
+        if (mine.isEmpty()) {
+            findings.add(Finding.warning("", "nothing is recorded for " + quarter.label() + " in Form "
+                    + form.code() + " yet."));
+        }
+        Deductor deductor = book.deductor();
+        if (deductor.name().isEmpty()) {
+            findings.add(Finding.blocker("", "the deductor's name has not been recorded."));
+        }
+        if (!Deductor.validTan(deductor.tan())) {
+            findings.add(Finding.blocker("", "\"" + deductor.tan() + "\" is not the structure of a TAN"
+                    + " (four letters, five digits, one letter). The statement is filed under the TAN."));
+        }
+        if (form == FormType.Q24 && quarter.number() == 4) {
+            for (String pan : panOfFy(book, quarter.fyStartYear())) {
+                Deductee who = book.deductees().get(pan);
+                if (who != null && !who.hasSalary(quarter.fyStartYear())) {
+                    findings.add(Finding.warning("", "no salary detail is recorded for " + who.name() + " (" + pan
+                            + ") for " + quarter.financialYear() + ". The fourth-quarter statement carries the"
+                            + " year-end salary breakup, and Form 16 Part-B cannot be worked out without it."));
+                }
+            }
+        }
+
+        Totals totals = new Totals(amountPaid, tds, surcharge, cess, deducted, challanDeductionPart,
+                challanInterest, challanFee, interestDue, feeDue);
+        return new Statement(deductor, quarter, form, today, book.filedOn(quarter, form), due,
+                List.copyOf(rows), List.copyOf(lines), totals, List.copyOf(findings));
+    }
+
+    /** PANs with any salary deduction in the financial year the quarter belongs to. */
+    private static List<String> panOfFy(Book book, int fyStartYear) {
+        return book.deductions().stream()
+                .filter(d -> d.form() == FormType.Q24 && Quarter.of(d.deductionDate()).fyStartYear() == fyStartYear)
+                .map(Deduction::pan).distinct().sorted().toList();
+    }
+
+    /** Whether an unallocated challan plausibly belongs to this quarter: paid for a deduction month in it. */
+    private static boolean quarterOwnsChallan(Challan c, Quarter quarter, Params params) {
+        LocalDate deposited = c.depositDate();
+        return quarter.contains(deposited)
+                || quarter.contains(deposited.minusMonths(1))
+                || deposited.equals(Interest.depositDue(quarter.lastDay(), params));
+    }
+}

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>Form 16 &amp; 24Q/26Q TDS Return Prep · Open MSME</title>
+<meta name="description" content="A free, local tool for small firms' accountants: keep the salary and vendor TDS deduction register and the challans, reconcile them challan by challan before the statement goes out, see the s.201(1A) interest and s.234E fee your figures imply, and work out Form 16 Part-B.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> TDS Return Prep <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Services · accountants and payroll · India</p>
+    <h1>Form 16 and 24Q/26Q TDS return prep</h1>
+    <p class="lede">A quarterly TDS statement comes back as a demand for one of a handful of reasons: a deductee row sits under a challan that does not cover it, a row sits under no challan at all, tax was deducted or deposited late and the interest was never paid, or the statement itself went in late without the fee. This tool keeps the deduction register and the challans side by side, reconciles them challan by challan, and will not call a quarter ready while any of those is true. At the year end it works out Form 16 Part-B for each employee from the same register.</p>
+    <div class="who">
+      <span class="pill">Small firms' accountants and payroll processors</span>
+      <span class="pill reg">s.192 · s.200(3) · s.201(1A) · s.203 · s.234E · rules 30, 31, 31A · TRACES</span>
+      <span class="pill">One jar, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <div class="note">
+      <p><strong>What this tool is not.</strong> It is a working paper for the person who prepares the return, not a filing utility. It does not write the file the Return Preparation Utility or the File Validation Utility reads, and the certificate it prints is not the notified Form 16 layout — <strong>everything it exports is in its own layout, clearly labelled as such, in one file of the source so a correction touches one place</strong>. It picks no section and no rate: you enter what you have decided to deduct and it checks that the register, the challans and the certificate agree with each other. Every rate, slab, cap and due date in it is a parameter you edit and must verify against the current FVU/RPU and the Finance Act for the year you are working on.</p>
+    </div>
+
+    <h2>What it does</h2>
+    <p><strong>It keeps the register.</strong> One row per payment or credit: who it went to (by PAN), the section you are deducting under, the amount paid, the tax, surcharge and cess deducted, the date it was paid or credited, the date tax was deducted, and the challan it was deposited under. An <em>employee</em>'s rows go in Form 24Q under s.192; a <em>vendor</em>'s go in Form 26Q. The statement for a quarter is the rows whose tax was deducted in that quarter.</p>
+
+    <p><strong>It reconciles the challans.</strong> Each challan goes in as it appears on the counterfoil — BSR code, serial number, date of deposit, and the breakup of tax, surcharge, cess, interest, fee and others. The rows allocated to a challan must not add up to more than the tax, surcharge and cess in it. When they do, the tool names the challan and the exact shortfall and refuses to call the statement ready, because that is the short payment a demand is raised for. A challan with an unallocated balance left on it is a warning, not a blocker — there is probably a row you have not entered yet.</p>
+
+    <p><strong>It computes the interest and the fee the figures imply.</strong> Row by row: interest under s.201(1A)(i) where tax was deducted after the amount was paid or credited, and under s.201(1A)(ii) where it was deposited after the due date. It then compares the total against the interest actually sitting in this quarter's challans and blocks the statement on the difference — short-paid interest is its own demand. If the statement is late, it works out the fee under s.234E against the due date and tells you how much of it is not yet in a challan.</p>
+
+    <p><strong>It works out Form 16 Part-B.</strong> Gross salary, exemptions under s.10, the deductions under s.16, other income reported under s.192(2B), the house-property loss set off, Chapter VI-A, total income, the slabs, the s.87A rebate, cess, relief under s.89, and against that the tax actually deducted — taken from the 24Q rows for that PAN in the year. The shortfall still to be deducted, or the excess, is the last line. Every employee prints in one job, one page each.</p>
+
+    <h2>Who it's for</h2>
+    <p>The accountant or payroll processor at a small firm in India who prepares 24Q and 26Q every quarter and issues Form 16 in June, usually in a spreadsheet, and keys the result into the Return Preparation Utility. It is for the checking that happens before that keying.</p>
+
+    <h2>The rules it implements</h2>
+    <p>Each rule below is named by its real section or rule number. <strong>The figures beside them are editable parameters, pre-filled only as a starting point.</strong> Rates, limits, slabs and due dates change with each Finance Act, and the validation utility you file with is what the department will accept — check each one and edit it where it differs.</p>
+    <div class="tablewrap">
+    <table class="breakdown">
+      <tr><td><strong>Rule</strong></td><td><strong>What the tool does with it</strong></td></tr>
+      <tr><td>s.192 — tax deducted from salary</td><td>Employee rows go in Form 24Q and end in a Form 16; a shortfall against the year's liability is flagged as something the employer still has to deduct.</td></tr>
+      <tr><td>s.200(3) with rule 31A — quarterly statements</td><td>Form 24Q (salary) and Form 26Q (non-salary payments to residents) per quarter, with editable due dates.</td></tr>
+      <tr><td>rule 30 — time of payment to the government</td><td>The deposit due date for each row: the 7th of the following month, and for March a later date — both editable.</td></tr>
+      <tr><td>s.201(1A)(i) — late deduction</td><td>Interest a month, or part of a month, from the date the amount was paid or credited to the date tax was deducted.</td></tr>
+      <tr><td>s.201(1A)(ii) — late deposit</td><td>Interest a month, or part of a month, from the <em>date of deduction</em> to the date of deposit, once the due date is missed.</td></tr>
+      <tr><td>s.234E — fee for a late statement</td><td>A fee for every day of delay, <strong>capped at the tax deductible in that statement</strong> — the cap is part of the section.</td></tr>
+      <tr><td>s.203 with rule 31 — certificate of deduction</td><td>The Part-B computation, with the certificate's own due date.</td></tr>
+      <tr><td>s.16(ia), s.16(ii), s.16(iii) — deductions from salary</td><td>Standard deduction (the lower of the limit and the salary itself), entertainment allowance and tax on employment, as entered.</td></tr>
+      <tr><td>s.71(3A) — house-property loss against salary</td><td>The set-off is capped; the cap is a parameter.</td></tr>
+      <tr><td>s.80CCE, s.80CCD(1B) — Chapter VI-A ceilings</td><td>The 80C family and the additional NPS deduction are each capped, and the capping is shown on the line.</td></tr>
+      <tr><td>s.115BAC — the concessional regime</td><td>Its own slabs, standard deduction and s.87A figures. Whether Chapter VI-A deductions other than the employer's NPS contribution are allowed under it is itself a parameter.</td></tr>
+      <tr><td>s.87A — rebate</td><td>The lower of the tax and the maximum rebate, where total income is within the ceiling.</td></tr>
+      <tr><td>s.288A — rounding of total income</td><td>Total income is rounded <strong>down</strong> to a step you set. Confirm the rounding your utility applies.</td></tr>
+      <tr><td>Structure of a PAN and of a TAN</td><td>Five letters, four digits, one letter; and four letters, five digits, one letter. Only the structure — whether a PAN exists or is active is something only the department can say.</td></tr>
+    </table>
+    </div>
+
+    <h3>How "a month or part of a month" is counted here</h3>
+    <p>Both limbs of s.201(1A) charge interest for every month <em>or part of a month</em>. This tool counts <strong>calendar months touched</strong>: tax deducted on 5 January and deposited on 10 February is two months, because part of January and part of February are each a month. That is the reckoning applied in practice, and it is this tool's rule, stated here so you can question the figure rather than trust it. Interest on late deposit runs from the date of deduction, not from the due date.</p>
+
+    <h3>What the tool deliberately does not decide</h3>
+    <p>It does not pick the section, the rate or the threshold — those are a separate job, and the Open MSME family has a <a href="https://sreenivas-sadhu-prabhakara.github.io/tds-section-rate-picker-pan-206ab/">TDS section and rate picker</a> for it. It does not map your section to the department's nature-of-payment code, does not know the remark codes a lower-deduction certificate is filed under, does not compute surcharge or marginal relief (enter the surcharge if it applies), and does not model Form 27Q or 27EQ at all.</p>
+
+    <h2>Worked example</h2>
+    <p>A fabrication firm pays ₹1,00,000 to a transporter on 10 July 2026 and deducts ₹1,000 the same day, but only deposits it on 20 September.</p>
+    <pre>Form 26Q · Q2 FY 2026-27 (Jul-Sep 2026)
+2 thing(s) would come back as a demand.  Due 2026-10-31 · not filed
+
+blocker  D2  the challan was deposited on 2026-09-20, 13 day(s) after the
+             due date of 2026-08-07
+warning  D2  interest of ₹30.00 under s.201(1A)(ii) — August and September,
+             1.5% each, from the date of deduction
+blocker      interest of ₹30.00 arises under s.201(1A) on these rows, but the
+             challans in this statement carry only ₹0.00 of interest.
+             Deposit the difference before filing.</pre>
+    <p>Add ₹30 of interest to the challan and the quarter reconciles. Forget to file until 10 November and a fee of ₹2,000 appears under s.234E — ₹200 a day for ten days — with a line saying none of it is in a challan yet.</p>
+    <p>At the year end, for an employee on ₹9,00,000 with ₹1,20,000 of exempt house rent allowance, ₹2,400 of professional tax and ₹1,50,000 under 80C, on the old regime: income chargeable under <em>Salaries</em> ₹7,27,600, total income ₹5,77,600, tax ₹28,020, no s.87A rebate at that income, cess ₹1,120.80, net tax ₹29,140.80. If only ₹7,000 has been deducted so far, the certificate says so: ₹22,140.80 still to be deducted from the remaining salary of the year.</p>
+
+    <h2>Install &amp; run</h2>
+    <p>One jar, nothing outside the JDK — no Spring, no runtime dependencies. With Java 21 or later and Maven:</p>
+    <pre>git clone https://github.com/Sreenivas-Sadhu-Prabhakara/form-16-24q-26q-tds-return
+cd form-16-24q-26q-tds-return
+mvn -q package
+java -jar target/form-16-24q-26q-tds-return.jar
+
+# choose a different port or data file
+java -jar target/form-16-24q-26q-tds-return.jar -addr 127.0.0.1:8137 -data ~/tds.json
+
+# run the tests
+mvn -q test</pre>
+    <p>Then open <code>http://127.0.0.1:8080/</code>. It binds to the loopback address, so it is not reachable from your network unless you deliberately change <code>-addr</code>.</p>
+
+    <h2>What it stores</h2>
+    <p>One JSON file at the path given by <code>-data</code>, shown in the interface. Writes are atomic — a temporary file in the same folder, renamed into place — with owner-only permissions, and a refused change is rolled back so memory and disk never disagree. Back it up by copying the file. Money is held as an integer count of paise everywhere, and travels in and out of the file as an exact decimal string, so ₹1,000.55 is never ₹1,000.5499999.</p>
+    <p>The tool makes <strong>no outbound network call of any kind</strong>: no account, no telemetry, no update check, no third-party script or font, and no connection to TRACES, the e-filing portal or any bank. Nothing is uploaded; the statement still has to be prepared and validated in the utility you file with.</p>
+
+    <h2>Scope and accuracy</h2>
+    <div class="note">
+      <p>It does <strong>not</strong> write an FVU or RPU file, and nothing it exports can be uploaded anywhere. It does not produce Part A of Form 16 — that is generated and signed by TRACES from your accepted 24Q statements, and the quarterly figures the tool prints are from your own register, to check against the Part A you download. It does not file, correct or revise a statement, does not read a conso file or a justification report, and does not talk to any portal.</p>
+      <p>It covers Form 24Q and 26Q only — not 27Q (payments to non-residents) or 27EQ (tax collected at source). It does not pick a section or a rate, does not apply s.206AA or s.206AB, does not compute surcharge or marginal relief, does not verify a PAN against the department, does not model lower-deduction certificates or their remark codes, and does not check Chapter VI-A sub-limits beyond the two ceilings named above.</p>
+      <p>Every rate, slab, cap, ceiling and due date is a parameter you set. The values it ships with are a starting point, not an authority: <strong>verify each against the current FVU/RPU and the Finance Act for the year you are certifying.</strong> It knows only what you typed in — a row dated or sectioned wrongly stays wrong.</p>
+      <p>One user, one machine, no multi-user locking beyond the single process. Not tax advice.</p>
+    </div>
+
+  </div>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>
