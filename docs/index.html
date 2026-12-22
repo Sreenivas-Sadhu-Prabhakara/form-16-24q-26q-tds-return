@@ -56,7 +56,7 @@
 
     <h2>The rules it implements</h2>
     <p>Each rule below is named by its real section or rule number. <strong>The figures beside them are editable parameters, pre-filled only as a starting point.</strong> Rates, limits, slabs and due dates change with each Finance Act, and the validation utility you file with is what the department will accept — check each one and edit it where it differs.</p>
-    <div class="tablewrap">
+    <div tabindex="0" class="tablewrap">
     <table class="breakdown">
       <tr><td><strong>Rule</strong></td><td><strong>What the tool does with it</strong></td></tr>
       <tr><td>s.192 — tax deducted from salary</td><td>Employee rows go in Form 24Q and end in a Form 16; a shortfall against the year's liability is flagged as something the employer still has to deduct.</td></tr>
@@ -84,7 +84,7 @@
 
     <h2>Worked example</h2>
     <p>A fabrication firm pays ₹1,00,000 to a transporter on 10 July 2026 and deducts ₹1,000 the same day, but only deposits it on 20 September.</p>
-    <pre>Form 26Q · Q2 FY 2026-27 (Jul-Sep 2026)
+    <pre tabindex="0">Form 26Q · Q2 FY 2026-27 (Jul-Sep 2026)
 2 thing(s) would come back as a demand.  Due 2026-10-31 · not filed
 
 blocker  D2  the challan was deposited on 2026-09-20, 13 day(s) after the
@@ -99,7 +99,7 @@ blocker      interest of ₹30.00 arises under s.201(1A) on these rows, but the
 
     <h2>Install &amp; run</h2>
     <p>One jar, nothing outside the JDK — no Spring, no runtime dependencies. With Java 21 or later and Maven:</p>
-    <pre>git clone https://github.com/Sreenivas-Sadhu-Prabhakara/form-16-24q-26q-tds-return
+    <pre tabindex="0">git clone https://github.com/Sreenivas-Sadhu-Prabhakara/form-16-24q-26q-tds-return
 cd form-16-24q-26q-tds-return
 mvn -q package
 java -jar target/form-16-24q-26q-tds-return.jar

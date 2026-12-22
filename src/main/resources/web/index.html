@@ -58,7 +58,7 @@
   <section class="panel">
     <h2>Deductees</h2>
     <p class="hint">An <strong>employee</strong>'s deductions go in Form 24Q under s.192 and end in a Form 16; a <strong>vendor</strong>'s go in Form 26Q. The PAN decides who the row belongs to, so only its structure is checked here — whether it exists and is active is something only the department can say.</p>
-    <div class="tablewrap"><table class="board" id="deductees"></table></div>
+    <div tabindex="0" class="tablewrap"><table class="board" id="deductees"></table></div>
     <form id="deductee-form" class="grid3">
       <div class="field"><label for="p-pan">PAN</label><input type="text" id="p-pan" name="pan" maxlength="10" required></div>
       <div class="field"><label for="p-name">Name</label><input type="text" id="p-name" name="name" required></div>
@@ -74,7 +74,7 @@
 
   <section class="panel">
     <h2>Statements</h2>
-    <div class="tablewrap"><table class="board" id="statements"></table></div>
+    <div tabindex="0" class="tablewrap"><table class="board" id="statements"></table></div>
     <form id="open-form" class="grid3">
       <div class="field"><label for="o-fy">Financial year starts in</label><input type="number" id="o-fy" min="2000" max="2100" step="1" required></div>
       <div class="field"><label for="o-q">Quarter</label>
@@ -88,11 +88,11 @@
   <section class="panel" id="statement-panel" hidden>
     <h2 id="statement-title"></h2>
     <div class="result-primary" id="verdict"></div>
-    <div class="tablewrap"><table class="board" id="totals"></table></div>
+    <div tabindex="0" class="tablewrap"><table class="board" id="totals"></table></div>
 
     <h3>Challans paid</h3>
     <p class="hint">As they appear on the counterfoil. What the deductee rows below are allocated against must never exceed the tax, surcharge and cess in the challan — that difference is a short payment.</p>
-    <div class="tablewrap"><table class="board" id="challans"></table></div>
+    <div tabindex="0" class="tablewrap"><table class="board" id="challans"></table></div>
     <form id="challan-form" class="grid3">
       <input type="hidden" id="c-id">
       <div class="field"><label for="c-bsrCode">BSR code</label><input type="text" id="c-bsrCode" name="bsrCode" maxlength="7"></div>
@@ -112,7 +112,7 @@
     </form>
 
     <h3>Deductee rows</h3>
-    <div class="tablewrap"><table class="board" id="rows"></table></div>
+    <div tabindex="0" class="tablewrap"><table class="board" id="rows"></table></div>
     <form id="row-form" class="grid3">
       <input type="hidden" id="r-id">
       <div class="field"><label for="r-pan">Deductee</label><select id="r-pan" name="pan" required></select></div>
@@ -189,9 +189,9 @@
       </form>
 
       <h3>The computation</h3>
-      <div class="tablewrap"><table class="board sheetlike" id="f16-lines"></table></div>
+      <div tabindex="0" class="tablewrap"><table class="board sheetlike" id="f16-lines"></table></div>
       <h3>Tax deducted, quarter by quarter</h3>
-      <div class="tablewrap"><table class="board" id="f16-quarters"></table></div>
+      <div tabindex="0" class="tablewrap"><table class="board" id="f16-quarters"></table></div>
       <h3>Before you issue it</h3>
       <ul class="findings" id="f16-findings"></ul>
     </div>
@@ -201,7 +201,7 @@
     <h2>Rates in use</h2>
     <p class="hint"><strong>Verify every one of these against the current validation utility (FVU/RPU) and the Finance Act for the year you are working on.</strong> The figures the tool starts with are a starting point, not an authority. The section numbers beside them are real; the numbers are yours to confirm.</p>
     <form id="params-form">
-      <div class="tablewrap"><table class="board" id="params"></table></div>
+      <div tabindex="0" class="tablewrap"><table class="board" id="params"></table></div>
       <div class="btnrow">
         <button class="btn primary" type="submit">Save the parameters</button>
         <button class="btn ghost" type="button" id="params-reset">Undo my edits</button>
