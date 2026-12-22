@@ -64,6 +64,40 @@ class StatementTest {
     }
 
     @Test
+    void aChallanIsReconciledOverEveryStatementThatUsesIt() {
+        // The Q2 challan is fully used; a Q3 row put on it as well is a short payment, in both quarters.
+        Book b = Fixtures.reconciledQ2();
+        String used = b.challans().keySet().iterator().next();
+        LocalDate oct = LocalDate.parse("2026-10-05");
+        b.addDeduction(Fixtures.VENDOR, "1023", Money.parse("50000"), Money.parse("500"), 0, 0, oct, oct, used, "");
+        for (int q : new int[]{2, 3}) {
+            Statement st = Statement.compile(b, new Quarter(2026, q), FormType.Q26, Fixtures.TODAY);
+            assertFalse(st.ready());
+            assertTrue(st.findings().toString().contains("₹500.00 short"), st.findings().toString());
+            assertEquals(-Money.parse("500"), st.challans().get(0).balance());
+        }
+    }
+
+    @Test
+    void marchTaxDepositedInAprilDoesNotCountInTheNextQuarter() {
+        // March tax with ₹100 of interest, deposited in May; and a first-quarter row owing ₹45 of its own.
+        Book b = Fixtures.book();
+        LocalDate march = LocalDate.parse("2026-03-10");
+        Challan old = b.addChallan(FormType.Q26, "0510308", "1", LocalDate.parse("2026-05-10"),
+                Money.parse("1000"), 0, 0, Money.parse("100"), 0, 0, "");
+        b.addDeduction(Fixtures.VENDOR, "194C", Money.parse("100000"), Money.parse("1000"), 0, 0, march, march, old.id(), "");
+        LocalDate april = LocalDate.parse("2026-04-10");
+        Challan late = b.addChallan(FormType.Q26, "0510308", "2", LocalDate.parse("2026-06-20"),
+                Money.parse("1000"), 0, 0, 0, 0, 0, "");
+        b.addDeduction(Fixtures.VENDOR, "1023", Money.parse("100000"), Money.parse("1000"), 0, 0, april, april, late.id(), "");
+        Statement st = Statement.compile(b, new Quarter(2026, 1), FormType.Q26, LocalDate.parse("2026-07-01"));
+        assertEquals(1, st.challans().size(), "the March challan belongs to the statement its row is in");
+        assertEquals(0L, st.totals().challanInterest());
+        assertFalse(st.ready(), "₹45 of interest is not covered by the ₹100 paid for March");
+        assertFalse(st.findings().toString().contains("not allocated to any row"));
+    }
+
+    @Test
     void aSalaryDeducteeCannotBeFiledInTwentySixQ() {
         Book b = Fixtures.book();
         Challan c = b.addChallan(FormType.Q24, "0510308", "1", LocalDate.parse("2026-08-07"),

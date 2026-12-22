@@ -40,11 +40,11 @@ public record Statement(
     }
 
     /** One challan with what has been allocated against it. */
-    public record ChallanLine(Challan challan, int rowCount, long allocated) {
+    public record ChallanLine(Challan challan, int rowCount, long allocated, long allocatedElsewhere) {
 
-        /** What is left of the challan's tax, surcharge and cess; negative means a short payment. */
+        /** What is left of the challan's tax, surcharge and cess, over every statement; negative is a short payment. */
         public long balance() {
-            return challan.deductionPart() - allocated;
+            return challan.deductionPart() - allocated - allocatedElsewhere;
         }
     }
 
@@ -69,7 +69,7 @@ public record Statement(
         List<Row> rows = new ArrayList<>();
 
         List<Deduction> mine = book.deductions().stream()
-                .filter(d -> d.form() == form && quarter.contains(d.deductionDate()))
+                .filter(d -> d.form() == form && d.quarter().equals(quarter))
                 .sorted(Comparator.comparing(Deduction::deductionDate).thenComparing(Deduction::id))
                 .toList();
 
@@ -112,12 +112,13 @@ public record Statement(
             if (section != null) {
                 findings.add(section);
             }
-            if (rowLaw != law) {
-                findings.add(Finding.warning(d.id(), "paid or credited on " + d.creditDate() + ", before the "
-                        + law.title() + " began on " + TdsLaw.SWITCH + ", but deducted in this quarter. The "
-                        + rowLaw.title() + ", its section and Form " + form.name(rowLaw) + " apply to it, not Form "
-                        + formName + ". It is counted here by its date of deduction; confirm which statement carries"
-                        + " it before filing."));
+            if (d.deductedAfterItsActEnded()) {
+                findings.add(Finding.warning(d.id(), "deducted on " + d.deductionDate() + ", after this quarter, but"
+                        + " paid or credited on " + d.creditDate() + ". The " + law.title() + " still applies to it, so it"
+                        + " goes on Form " + formName + " under its old section, not on Form "
+                        + form.name(TdsLaw.ACT_2025) + ", and this is the last quarter Form " + formName + " covers."
+                        + " Check that your utility accepts that date of deduction. If this statement has been filed, it needs"
+                        + " a correction."));
             }
             if (challan == null) {
                 if (d.deducted() > 0) {
@@ -148,7 +149,8 @@ public record Statement(
                 findings.add(Finding.warning(d.id(), "paid or credited on " + d.creditDate() + " but deducted on "
                         + d.deductionDate() + ": interest of ₹" + Money.rupees(lateDeduction)
                         + " under s." + rowLaw.cite("201(1A)(i)") + " (" + Interest.monthsOrPart(d.creditDate(), d.deductionDate())
-                        + " month(s) or part)."));
+                        + " month(s) or part)." + (form == FormType.Q24 ? " Tax on salary is deducted when the salary is paid: if "
+                        + d.creditDate() + " is only the date it was credited, change it to the date it was paid." : "")));
             }
             if (lateDeposit > 0) {
                 findings.add(Finding.warning(d.id(), "deposited " + days + " day(s) after the due date of "
@@ -170,18 +172,25 @@ public record Statement(
                 continue;   // a challan for another form or another quarter, with nothing of ours on it
             }
             long sum = used ? agg[0] : 0;
-            lines.add(new ChallanLine(c, used ? (int) agg[1] : 0, sum));
+            long elsewhere = book.deductions().stream().filter(d -> d.challanId().equals(c.id()))
+                    .mapToLong(Deduction::deducted).sum() - sum;
+            if (!used && elsewhere > 0) {
+                continue;   // paid in these months for another quarter's rows, like March tax on 30 April
+            }
+            long all = sum + elsewhere;
+            String also = elsewhere == 0 ? "" : " (₹" + Money.rupees(elsewhere) + " of it in other statements)";
+            lines.add(new ChallanLine(c, used ? (int) agg[1] : 0, sum, elsewhere));
             challanDeductionPart += c.deductionPart();
             challanInterest += c.interest();
             challanFee += c.fee();
-            if (sum > c.deductionPart()) {
+            if (all > c.deductionPart()) {
                 findings.add(Finding.blocker(c.id(), "short payment: rows allocated to challan " + c.reference()
-                        + " add up to ₹" + Money.rupees(sum) + " but only ₹" + Money.rupees(c.deductionPart())
-                        + " was deposited as tax, surcharge and cess — ₹" + Money.rupees(sum - c.deductionPart())
+                        + " add up to ₹" + Money.rupees(all) + also + " but only ₹" + Money.rupees(c.deductionPart())
+                        + " was deposited as tax, surcharge and cess — ₹" + Money.rupees(all - c.deductionPart())
                         + " short."));
-            } else if (sum < c.deductionPart()) {
-                findings.add(Finding.warning(c.id(), "₹" + Money.rupees(c.deductionPart() - sum) + " of challan "
-                        + c.reference() + " is not allocated to any row in this statement."));
+            } else if (all < c.deductionPart()) {
+                findings.add(Finding.warning(c.id(), "₹" + Money.rupees(c.deductionPart() - all) + " of challan "
+                        + c.reference() + " is not allocated to any row."));
             }
             if (!c.bsrLooksValid()) {
                 findings.add(Finding.warning(c.id(), "\"" + c.bsrCode()
@@ -249,7 +258,7 @@ public record Statement(
     /** PANs with any salary deduction in the financial year the quarter belongs to. */
     private static List<String> panOfFy(Book book, int fyStartYear) {
         return book.deductions().stream()
-                .filter(d -> d.form() == FormType.Q24 && Quarter.of(d.deductionDate()).fyStartYear() == fyStartYear)
+                .filter(d -> d.form() == FormType.Q24 && d.quarter().fyStartYear() == fyStartYear)
                 .map(Deduction::pan).distinct().sorted().toList();
     }
 

@@ -63,7 +63,8 @@ public record Params(
             Slab.parseTable("400000:0, 800000:5, 1200000:10, 1600000:15, 2000000:20, 2400000:25, 0:30");
     // FY 2024-25 (1 April 2024 to 31 March 2025). Rebate:
     // https://www.incometax.gov.in/iec/foportal/help/new-tax-vs-old-tax-regime-faqs
-    // Slabs: Finance (No. 2) Act 2024, written from general knowledge; no source page could be opened.
+    // Slabs: Finance (No. 2) Act 2024, in para 4 of CBDT Circular 3/2025 of 20 February 2025:
+    // https://taxguru.in/income-tax/income-tax-tds-deduction-salaries-fy-2024-25.html
     private static final long REBATE_CAP_2024 = Money.parse("700000");
     private static final long REBATE_MAX_2024 = Money.parse("25000");
     private static final List<Slab> SLABS_2024 =
@@ -229,13 +230,14 @@ public record Params(
                 String.valueOf(newRegimeAllowsChapterVia),
                 "false means only the employer NPS contribution is allowed under that regime"));
         out.add(new Entry("slabsOld", "Old-regime slabs (ceiling ₹ : rate %)", Slab.formatTable(slabsOld),
-                "Finance Act for the year certified — 0 is the open-ended top slab"));
+                "Finance Act for the year certified, for someone under 60 — used for"
+                + " every old-regime employee; 0 is the open-ended top slab"));
         out.add(new Entry("slabsNew", "New-regime slabs, FY 2025-26 onward (ceiling ₹ : rate %)",
                 Slab.formatTable(slabsNew), "s.115BAC from 1 April 2025, s.202 from 1 April 2026"
                 + " — 0 is the open-ended top slab"));
         out.add(new Entry("slabsNew2024", "New-regime slabs, FY 2024-25 (ceiling ₹ : rate %)",
-                Slab.formatTable(slabsNew2024), "s.115BAC, for salary up to 31 March 2025. UNVERIFIED: not checked"
-                + " against a published source — confirm before use"));
+                Slab.formatTable(slabsNew2024), "s.115BAC, for salary up to 31 March 2025 (CBDT Circular 3/2025)"
+                + " — 0 is the open-ended top slab"));
         out.add(new Entry("roundTotalIncomeToRupees", "Round total income to the nearest (₹)",
                 String.valueOf(roundTotalIncomeToRupees),
                 "s.288A, s.516 from 1 April 2026 — paise dropped, then the nearest ₹10, ₹5 going up"));

@@ -78,13 +78,49 @@ class Form16Test {
         Book b = withSalary(Fixtures.salary(Regime.NEW, "720000", "0", "0"), "0");
         Form16 f = Form16.compile(b, EMPLOYEE, 2026, MAY);
         assertEquals(Money.parse("75000"), line(f, "4(a)"), "the s.115BAC standard deduction");
-        assertEquals(Money.parse("642600"), line(f, "11"));
-        assertEquals(Money.parse("12130"), line(f, "12"));
-        assertEquals(Money.parse("12130"), line(f, "13"), "s.87A wipes it out below the ceiling");
+        assertEquals(Money.parse("645000"), line(f, "11"), "the ₹2,400 of tax on employment is not deducted");
+        assertEquals(Money.parse("12250"), line(f, "12"));
+        assertEquals(Money.parse("12250"), line(f, "13"), "s.87A wipes it out below the ceiling");
         assertEquals(0L, line(f, "15"));
         assertEquals(0L, line(f, "18"));
         assertEquals(0L, f.netTaxPayable());
-        assertTrue(warnings(f).stream().anyMatch(m -> m.contains("s.19(1) tax on employment")));
+        assertTrue(warnings(f).stream().anyMatch(m -> m.contains("2,400.00 of the deductions entered is left out")));
+    }
+
+    private static Form16 withLossAndEmploymentTax(Regime regime, int fy) {
+        Book b = Fixtures.book();
+        b.setSalary(EMPLOYEE, fy, new SalaryDetail(regime, Money.parse("1500000"), 0, 0, 0, "", Money.parse("5000"),
+                Money.parse("2400"), 0, Money.parse("200000"), 0, 0, 0, 0, "", 0, 0));
+        return Form16.compile(b, EMPLOYEE, fy, LocalDate.of(fy + 1, 5, 1));
+    }
+
+    @Test
+    void theNewRegimeAllowsNoHouseLossAndNoTaxOnEmployment() {
+        for (int fy : new int[]{2024, 2025, 2026}) {
+            Form16 f = withLossAndEmploymentTax(Regime.NEW, fy);
+            assertEquals(Money.parse("1425000"), f.totalIncome(), "only the ₹75,000 comes off, FY " + fy);
+            assertEquals(0L, line(f, "4(c)"));
+            assertEquals(0L, line(f, "7(a)"));
+            assertTrue(warnings(f).stream().anyMatch(m -> m.contains("2,07,400.00")), warnings(f).toString());
+        }
+        // 20,000 + 30,000 + 30,000 + 20% of 2,25,000; then 20,000 + 40,000 + 15% of 2,25,000; each with 4% cess.
+        assertEquals(Money.parse("130000"), withLossAndEmploymentTax(Regime.NEW, 2024).netTaxPayable());
+        assertEquals(Money.parse("97500"), withLossAndEmploymentTax(Regime.NEW, 2025).netTaxPayable());
+    }
+
+    @Test
+    void theOldRegimeKeepsThemButTheEntertainmentAllowanceEndsWithThe1961Act() {
+        assertEquals(Money.parse("1242600"), withLossAndEmploymentTax(Regime.OLD, 2025).totalIncome());
+        Form16 now = withLossAndEmploymentTax(Regime.OLD, 2026);
+        assertEquals(Money.parse("1247600"), now.totalIncome(), "s.19(1) lists no entertainment allowance");
+        assertTrue(warnings(now).stream().anyMatch(m -> m.contains("5,000.00 of the deductions entered")));
+    }
+
+    @Test
+    void theCertificateSaysWhichSlabsAndWhoseAge() {
+        assertTrue(withLossAndEmploymentTax(Regime.NEW, 2024).lines().toString().contains("slabs for FY 2024-25"));
+        assertTrue(withLossAndEmploymentTax(Regime.NEW, 2026).lines().toString().contains("slabs for FY 2025-26 onward"));
+        assertTrue(withLossAndEmploymentTax(Regime.OLD, 2026).lines().toString().contains("slabs for someone under 60"));
     }
 
     @Test
@@ -229,8 +265,8 @@ class Form16Test {
     void yearsBeforeTheShippedFiguresAreNotCertified() {
         assertTrue(newRegime(2023, "900000").findings().stream()
                 .anyMatch(x -> x.severity() == Finding.Severity.BLOCKER && x.message().contains("FY 2024-25 onward")));
-        assertTrue(warnings(newRegime(2024, "900000")).stream().anyMatch(m -> m.contains("not been checked")));
-        assertTrue(warnings(newRegime(2025, "900000")).stream().noneMatch(m -> m.contains("not been checked")));
+        assertTrue(newRegime(2024, "900000").findings().stream()
+                .noneMatch(x -> x.severity() == Finding.Severity.BLOCKER && x.message().contains("onward")));
     }
 
     @Test

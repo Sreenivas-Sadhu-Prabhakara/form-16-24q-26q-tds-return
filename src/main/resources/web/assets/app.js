@@ -19,10 +19,14 @@
   }
   function byId(id) { return document.getElementById(id); }
   function clear(n) { while (n.firstChild) n.removeChild(n.firstChild); }
+  /* On a phone each row is stacked and every cell shows its column's name, so nothing falls off the right edge. */
+  var heads = [];
   function row(cells, header) {
-    var tr = el("tr");
-    cells.forEach(function (c) {
+    var tr = el("tr", header ? "head" : "");
+    if (header) heads = cells.map(function (c) { return c && typeof c === "object" ? c.text : c; });
+    cells.forEach(function (c, i) {
       var td = el(header ? "th" : "td");
+      if (!header && cells.length === heads.length) td.setAttribute("data-l", (c && c.label) || heads[i]);
       if (c instanceof Node) td.appendChild(c);
       else if (c && typeof c === "object") { td.className = c.cls || ""; td.textContent = c.text == null ? "" : String(c.text); }
       else td.textContent = c == null ? "" : String(c);
@@ -228,13 +232,17 @@
     t.appendChild(row([{ text: "Challans (tax + surcharge + cess)" }, "", "", "", "",
       { cls: "num", text: rupees(open.totals.challanDeductionPart) }]));
     t.appendChild(row([{ text: "Interest u/s " + open.cites["201(1A)"] + ": due / in challans" }, "", "", "",
-      { cls: "num", text: rupees(open.totals.interestDue) },
-      { cls: "num", text: rupees(open.totals.challanInterest) }]));
+      { cls: "num", label: "Due", text: rupees(open.totals.interestDue) },
+      { cls: "num", label: "In challans", text: rupees(open.totals.challanInterest) }]));
     t.appendChild(row([{ text: "Fee u/s " + open.cites["234E"] + ": due / in challans" }, "", "", "",
-      { cls: "num", text: rupees(open.totals.feeDue) }, { cls: "num", text: rupees(open.totals.challanFee) }]));
+      { cls: "num", label: "Due", text: rupees(open.totals.feeDue) },
+      { cls: "num", label: "In challans", text: rupees(open.totals.challanFee) }]));
 
     applyCites(byId("statement-panel"), open.cites);
     byId("r-section-label").textContent = open.sectionLabel;
+    var salary = open.form === "24Q";      // tax on salary follows the payment alone, never the credit
+    byId("r-creditDate-label").textContent = salary ? "Date the salary was paid" : "Date paid or credited";
+    byId("r-creditDate-hint").textContent = salary ? "not the date it was credited" : "the earlier of the two";
     var list = byId("sections");
     clear(list);
     open.sectionChoices.forEach(function (c) {
@@ -404,7 +412,8 @@
     var where = "/api/deduction" + q(id ? { id: id, q: open.quarter, form: open.form }
       : { q: open.quarter, form: open.form });
     api(id ? "PUT" : "POST", where, fields("r-", ROW)).then(function (s) {
-      flash(id ? "Row " + id + " saved." : "Row added.", "ok");
+      flash((id ? "Row " + id + " saved." : "Row added.") + (s.rowWentTo
+        ? " By its dates it belongs to " + s.rowWentTo + ". Open that statement to see it." : ""), "ok");
       byId("row-cancel").click();
       return refresh(s);
     }).catch(fail);
@@ -445,8 +454,10 @@
     updatePrintLinks();
   }
 
-  byId("x-pan").addEventListener("change", updatePrintLinks);
-  byId("x-fy").addEventListener("change", updatePrintLinks);
+  /* The figures on screen belong to one person and one year: put them away when either changes. */
+  ["x-pan", "x-fy"].forEach(function (id) {
+    byId(id).addEventListener("input", function () { byId("f16-panel").hidden = true; updatePrintLinks(); });
+  });
 
   function updatePrintLinks() {
     var fy = byId("x-fy").value || state.currentQuarter.split("-")[0];
@@ -492,7 +503,7 @@
       var cell = el("span");
       cell.appendChild(label);
       if (l.note) { cell.appendChild(el("br")); cell.appendChild(el("small", "hint", l.note)); }
-      var head = l.level === 0 && !l.emphasis && l.amount === "0.00" && l.number.length <= 2;
+      var head = !l.number || (l.level === 0 && !l.emphasis && l.amount === "0.00" && l.number.length <= 2);
       var tr = row([l.number, cell, { cls: "num", text: head ? "" : rupees(l.amount) }]);
       tr.className = l.emphasis ? "tot" : (l.level === 1 ? "sub" : "");
       t.appendChild(tr);
@@ -512,7 +523,7 @@
 
   byId("salary-form").addEventListener("submit", function (e) {
     e.preventDefault();
-    api("PUT", "/api/salary" + q({ pan: byId("x-pan").value, fy: byId("x-fy").value }), fields("s-", SALARY))
+    api("PUT", "/api/salary" + q({ pan: f16.pan, fy: f16.fyStartYear }), fields("s-", SALARY))
       .then(function (f) {
         f16 = f;
         flash("Salary detail saved.", "ok");

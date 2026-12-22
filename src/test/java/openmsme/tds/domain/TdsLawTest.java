@@ -72,11 +72,38 @@ class TdsLawTest {
 
     @Test
     void aMarchPaymentDeductedInAprilStaysUnderTheOldAct() {
-        Statement s = st(row(VENDOR, "194C", "2026-03-31", "2026-04-02"), FIRST_NEW, FormType.Q26);
+        Book b = row(VENDOR, "194C", "2026-03-31", "2026-04-02");
+        assertTrue(st(b, FIRST_NEW, FormType.Q26).rows().isEmpty(), "a section row cannot sit on Form 140");
+        Statement s = st(b, LAST_OLD, FormType.Q26);
+        assertEquals(1, s.rows().size());
         String all = s.findings().toString();
-        assertTrue(all.contains("Form 26Q apply to it, not Form 140"), all);
+        assertTrue(all.contains("goes on Form 26Q under its old section, not on Form 140"), all);
         assertTrue(all.contains("under s.201(1A)(i)"), "the row's own Act names its interest");
         assertFalse(all.contains("takes a payment code"), all);
+        assertEquals(List.of(LAST_OLD), b.quartersInUse());
+        // From 1 April both dates are the new Act's, and an ordinary late deduction still goes by its deduction.
+        assertEquals(FIRST_NEW, st(row(VENDOR, "1023", "2026-04-01", "2026-04-02"), FIRST_NEW, FormType.Q26)
+                .rows().get(0).deduction().quarter());
+        assertEquals(new Quarter(2026, 2), row(VENDOR, "1023", "2026-06-30", "2026-07-02").quartersInUse().get(0));
+    }
+
+    @Test
+    void salaryFollowsItsPaymentSoACreditDateIsQueried() {
+        // March salary paid on 7 April: the date of payment is what the row asks for.
+        assertTrue(st(row(EMPLOYEE, "1002", "2026-04-07", "2026-04-07"), FIRST_NEW, FormType.Q24).ready());
+        String asked = st(row(EMPLOYEE, "192", "2026-03-31", "2026-04-07"), LAST_OLD, FormType.Q24).findings().toString();
+        assertTrue(asked.contains("change it to the date it was paid"), asked);
+    }
+
+    @Test
+    void aCodeOnTheWrongFormAndANewSectionOnAnOldPaymentBlock() {
+        assertFalse(st(row(VENDOR, "1002", "2026-04-01", "2026-04-01"), FIRST_NEW, FormType.Q26).ready());
+        assertFalse(st(row(EMPLOYEE, "1023", "2026-04-01", "2026-04-01"), FIRST_NEW, FormType.Q24).ready());
+        assertTrue(st(row(EMPLOYEE, "1032", "2026-04-01", "2026-04-01"), FIRST_NEW, FormType.Q24).ready());
+        for (String s : List.of("393(1)", "393")) {
+            assertFalse(st(row(VENDOR, s, "2026-03-31", "2026-03-31"), LAST_OLD, FormType.Q26).ready(), s);
+        }
+        assertFalse(st(row(EMPLOYEE, "392", "2026-03-31", "2026-03-31"), LAST_OLD, FormType.Q24).ready());
     }
 
     @Test

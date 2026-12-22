@@ -24,7 +24,7 @@ import java.util.regex.Pattern;
  *   <li>Payment codes for Form 140: https://help.tallysolutions.com/tds-nature-of-payment-income-tax-act/
  *       and, against the old sections, https://razorpay.com/payroll/new-tds-tcs-section-codes-india-2026/</li>
  *   <li>The changeover: https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/tds-compliance</li>
- *   <li>ss.109, 124, 156, 398, 427 and 516, one page each: https://www.aubsp.com/income-tax-act-2025-section-156</li>
+ *   <li>ss.19, 109, 124, 156, 202, 398, 427 and 516, one page each: https://www.aubsp.com/income-tax-act-2025-section-156</li>
  *   <li>ss.11, 16-19, 123, 157, 202:
  *       https://www.aaptaxlaw.com/income-tax-act-2025/income-tax-act-1961-vs-2025-section-mapping-old-to-new.html</li>
  *   <li>Form 130 and s.392(4):
@@ -48,12 +48,14 @@ public enum TdsLaw {
     private static final Map<String, String> PAYMENT_CODES = new LinkedHashMap<>();
     private static final Pattern OLD_SECTION = Pattern.compile("(19|9)[2-5].*");
     private static final Pattern FOUR_DIGIT_CODE = Pattern.compile("10\\d\\d");
+    private static final Pattern NEW_SECTION = Pattern.compile("39[23].*");
+    /** The whole code list printed on Form 138 (note 1 to its Annexure I); none of the salary codes goes on Form 140. */
+    private static final List<String> FORM_138_CODES = List.of("1001", "1002", "1003", "1032");
 
     static {
         CITES.put("10", "11");                      // read with Schedules II to VII
         CITES.put("16", "19");
         CITES.put("16(ia)", "19(1)");
-        CITES.put("16(ii)", "19(1)");
         CITES.put("16(iii)", "19(1)");
         CITES.put("17(1)", "16");
         CITES.put("17(2)", "17");
@@ -67,6 +69,7 @@ public enum TdsLaw {
         CITES.put("87A", "156");
         CITES.put("89", "157");
         CITES.put("115BAC", "202");
+        CITES.put("115BAC(2)", "202(2)");
         CITES.put("192", "392");
         CITES.put("192(2B)", "392(4)");
         CITES.put("201(1A)", "398");
@@ -201,9 +204,8 @@ public enum TdsLaw {
             }
             return out;
         }
-        List<String> salary = List.of("1001", "1002", "1003", "1032");
         PAYMENT_CODES.forEach((code, what) -> {
-            if (salary.contains(code) == (form == FormType.Q24)) {
+            if (FORM_138_CODES.contains(code) == (form == FormType.Q24)) {
                 out.put(code, what);
             }
         });
@@ -213,12 +215,17 @@ public enum TdsLaw {
     /** What is wrong with a row's section or code under this Act, or null when nothing is. */
     Finding checkSection(String rowId, String entered, FormType form) {
         if (this == ACT_1961) {
-            return !FOUR_DIGIT_CODE.matcher(entered).matches() ? null
-                    : Finding.blocker(rowId, entered + " is a payment code. Codes apply to amounts paid or credited"
-                    + " from 1 April 2026; before that, Form " + form.name(this) + " takes the section.");
+            boolean code = FOUR_DIGIT_CODE.matcher(entered).matches();
+            return !code && !NEW_SECTION.matcher(entered).matches() ? null
+                    : Finding.blocker(rowId, (code ? entered + " is a payment code. Codes apply"
+                    : "s." + entered + " is a section of the 2025 Act, which applies") + " to amounts paid or credited"
+                    + " from 1 April 2026; before that, Form " + form.name(this) + " takes the section of the 1961 Act.");
         }
         if (PAYMENT_CODES.containsKey(entered)) {
-            return null;
+            return FORM_138_CODES.contains(entered) == (form == FormType.Q24) ? null
+                    : Finding.blocker(rowId, entered + " (" + PAYMENT_CODES.get(entered) + ") is not a code for Form "
+                    + form.name(this) + ". " + (form == FormType.Q24 ? "That form lists 1001, 1002, 1003 and 1032 only."
+                    : "It belongs on Form " + FormType.Q24.name(this) + ".") + " Edit the row.");
         }
         if (OLD_SECTION.matcher(entered).matches()) {
             String codes = CODES_FOR_SECTION.get(entered.replaceFirst("\\(.*", "").trim());

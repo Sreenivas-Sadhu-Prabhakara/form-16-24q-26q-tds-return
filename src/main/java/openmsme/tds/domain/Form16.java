@@ -105,20 +105,31 @@ public record Form16(
         lines.add(Line.of("4", "Deductions under s." + law.cite("16"), 0));
         lines.add(Line.sub("4(a)", "Standard deduction u/s " + law.cite("16(ia)"), standard,
                 "the lower of the limit and the salary itself"));
-        lines.add(Line.sub("4(b)", "Entertainment allowance u/s " + law.cite("16(ii)"), s.entertainment16xii(), ""));
-        lines.add(Line.sub("4(c)", "Tax on employment u/s " + law.cite("16(iii)"), s.professionalTax16xiii(), ""));
-        long section16 = Money.sum(standard, s.entertainment16xii(), s.professionalTax16xiii());
+        // The new regime allows neither of these, nor a house-property loss against salary: s.115BAC(2)(i) and (ii),
+        // in CBDT Circular 3/2025, https://taxguru.in/income-tax/income-tax-tds-deduction-salaries-fy-2024-25.html ;
+        // now s.202(2)(a)(iv) and (b)(ii), https://www.aubsp.com/income-tax-act-2025-section-202 .
+        // The table in s.19(1) has no entertainment allowance at all: https://www.aubsp.com/income-tax-act-2025-section-19
+        boolean old = s.regime() == Regime.OLD;
+        String barred = " entered, not allowed under the " + newRegime + ": s." + law.cite("115BAC(2)");
+        long entertainment = old && law == TdsLaw.ACT_1961 ? s.entertainment16xii() : 0;
+        long employmentTax = old ? s.professionalTax16xiii() : 0;
+        lines.add(Line.sub("4(b)", "Entertainment allowance" + (law == TdsLaw.ACT_1961 ? " u/s 16(ii)" : ""), entertainment,
+                entertainment == s.entertainment16xii() ? "" : "₹" + Money.rupees(s.entertainment16xii())
+                        + (old ? " entered, but from tax year 2026-27 s.19(1) has no such deduction" : barred)));
+        lines.add(Line.sub("4(c)", "Tax on employment u/s " + law.cite("16(iii)"), employmentTax,
+                employmentTax == s.professionalTax16xiii() ? "" : "₹" + Money.rupees(s.professionalTax16xiii()) + barred));
+        long section16 = Money.sum(standard, entertainment, employmentTax);
         lines.add(Line.total("5", "Total deductions under s." + law.cite("16"), section16));
         long salaryIncome = Math.max(0, afterExempt - section16);
         lines.add(Line.total("6", "Income chargeable under the head “Salaries”", salaryIncome));
 
         // ---- 7 to 8: other income and the house-property loss ----
-        long hpLoss = Math.min(s.housePropertyLoss(), p.housePropertyLossCap());
+        long hpLoss = old ? Math.min(s.housePropertyLoss(), p.housePropertyLossCap()) : 0;
         lines.add(Line.of("7", "Add: any other income reported by the employee u/s " + law.cite("192(2B)"),
                 s.otherIncome192x2B()));
         lines.add(Line.sub("7(a)", "Less: loss from house property set off", hpLoss,
-                hpLoss < s.housePropertyLoss()
-                        ? "capped at ₹" + Money.rupees(p.housePropertyLossCap()) + " under s." + law.cite("71(3A)") : ""));
+                !old && s.housePropertyLoss() > 0 ? "₹" + Money.rupees(s.housePropertyLoss()) + barred
+                        : hpLoss < s.housePropertyLoss() ? "capped at ₹" + Money.rupees(p.housePropertyLossCap()) + " under s." + law.cite("71(3A)") : ""));
         long gti = Math.max(0, salaryIncome + s.otherIncome192x2B() - hpLoss);
         lines.add(Line.total("8", "Gross total income", gti));
 
@@ -175,9 +186,16 @@ public record Form16(
         long totalTax = Money.sum(afterRebate, s.surcharge(), cess);
         long netTax = Math.max(0, totalTax - s.relief89());
 
-        lines.add(Line.of("12", "Tax on total income (" + s.regime().label(law) + ")", taxOnIncome));
+        // The old regime's nil slab is ₹3,00,000 from the age of 60 and ₹5,00,000 from 80; this tool does not ask the age.
+        // https://www.incometax.gov.in/iec/foportal/help/new-tax-vs-old-tax-regime-faqs
+        lines.add(new Line("12", "Tax on total income (" + s.regime().label(law) + ")", taxOnIncome, 0, false, old
+                ? (slabs.equals(Params.defaults().slabsOld()) ? "slabs for someone under 60. Above ₹5,00,000 of total"
+                + " income, tax is ₹2,500 less from the age of 60 and ₹12,500 less from 80, before cess" : "")
+                : "slabs for " + (fyStartYear >= Params.NEW_SET_FROM ? "FY 2025-26 onward" : "FY 2024-25")));
         lines.add(new Line("13", "Less: rebate u/s " + law.cite("87A"), rebate, 0, false, marginal
-                ? "marginal relief: the tax is held to the income above ₹" + Money.rupees(rebateCap) : ""));
+                ? "marginal relief: the tax is held to the income above ₹" + Money.rupees(rebateCap)
+                : totalIncome > rebateCap ? "none: total income is above ₹" + Money.rupees(rebateCap)
+                : "up to ₹" + Money.rupees(rebateMax) + ", because total income is not above ₹" + Money.rupees(rebateCap)));
         lines.add(Line.of("14", "Add: surcharge, as entered", s.surcharge()));
         lines.add(Line.of("15", "Add: health and education cess", cess));
         lines.add(Line.total("16", "Total tax, surcharge and cess", totalTax));
@@ -193,7 +211,7 @@ public record Form16(
             long qDeposited = 0;
             boolean reconciled = true;
             for (Deduction d : book.deductions()) {
-                if (d.form() != FormType.Q24 || !d.pan().equals(key) || !q.contains(d.deductionDate())) {
+                if (d.form() != FormType.Q24 || !d.pan().equals(key) || !d.quarter().equals(q)) {
                     continue;
                 }
                 qDeducted += d.deducted();
@@ -244,11 +262,12 @@ public record Form16(
                     + " are not available under the " + newRegime + ". ₹" + Money.rupees(s.exemptUnderSection10()) + " is being deducted at line 2 as"
                     + " entered — check which exemptions you have included."));
         }
-        if (s.regime() == Regime.NEW && (s.entertainment16xii() > 0 || s.professionalTax16xiii() > 0)) {
-            findings.add(Finding.warning("", "the " + newRegime + " does not generally allow the s."
-                    + law.cite("16(ii)") + " entertainment allowance or the s." + law.cite("16(iii)")
-                    + " tax on employment. They are being deducted as"
-                    + " entered — check them."));
+        long notAllowed = s.entertainment16xii() - entertainment + s.professionalTax16xiii() - employmentTax
+                + (old ? 0 : s.housePropertyLoss());
+        if (notAllowed > 0) {
+            findings.add(Finding.warning("", "₹" + Money.rupees(notAllowed) + " of the deductions entered is left out"
+                    + " because it is not allowed" + (old ? "" : " under the " + newRegime) + ": see the notes on lines 4 and"
+                    + " 7(a). Earlier versions of this tool deducted it, so check any certificate already issued."));
         }
         if (!viaAllowed && Money.sum(s.ded80c(), s.ded80ccd1b(), s.dedOtherChapterVia()) > 0) {
             findings.add(Finding.warning("", "₹"
@@ -266,10 +285,6 @@ public record Form16(
                         + ", which " + o.why() + ". The figure for this year is " + o.current()
                         + ". Press \"Use the current figures\" at the top of the tool; until then the tax shown here is"
                         + " worked on the saved one."));
-            }
-            if (fyStartYear == Params.FIRST_NEW_REGIME_YEAR) {
-                findings.add(Finding.warning("", "the FY 2024-25 new-regime slabs in this tool have not been checked"
-                        + " against a published source. Confirm them under Rates in use before issuing this."));
             }
         }
         LocalDate due = p.form16Due().atYear(fyStartYear + 1);

@@ -33,8 +33,12 @@ final class Store {
     /** Loads the data file, or starts empty. Nothing is created until the first save. */
     static Store open(Path file) throws IOException {
         Path abs = file.toAbsolutePath().normalize();
-        if (!Files.exists(abs) || Files.size(abs) == 0) {
+        if (!Files.exists(abs)) {
             return new Store(abs, new Book());
+        }
+        if (Files.size(abs) == 0) {
+            throw new IOException("the data file " + abs + " is empty, so what was in it is lost. Put your backup copy"
+                    + " in its place, or delete it to start a new register");
         }
         String raw = Files.readString(abs, StandardCharsets.UTF_8);
         try {

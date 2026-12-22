@@ -23,7 +23,7 @@ import java.util.List;
  *       (one per challan, with what is allocated against it) and {@code ROW}
  *       (one per deductee row, with its challan, lateness and interest).</li>
  *   <li>{@link #form16Html} — the salary certificate's computation and this tool's own
- *       quarterly summary, one printable page per employee.</li>
+ *       quarterly summary, each employee starting on a new page.</li>
  * </ul>
  *
  * <p>Column names follow the Act of the quarter: a statement from April 2026 has
@@ -205,7 +205,7 @@ public final class ReturnLayout {
         meta(b, "Employee", f.name());
         meta(b, "PAN of the employee", f.pan());
         meta(b, law == TdsLaw.ACT_1961 ? "Financial year" : "Year", f.financialYear() + f.assessmentYearNote());
-        meta(b, "Regime applied", f.detail().regime().label(law));
+        meta(b, "Regime applied", (f.detail().regime() == Regime.NEW ? "New regime: " : "") + f.detail().regime().label(law));
         meta(b, "Certificate due by", f.due() + " (" + law.cite("rule 31") + ")");
         meta(b, "Worked out on", String.valueOf(f.compiledOn()));
         b.append("</table>\n");
@@ -213,8 +213,8 @@ public final class ReturnLayout {
         b.append("<table class=\"index\">\n<thead><tr><th>#</th><th>Particulars</th><th class=\"num\">Amount (₹)</th>")
                 .append("</tr></thead>\n<tbody>\n");
         for (Form16.Line line : f.lines()) {
-            boolean head = line.level() == 0 && line.number().length() <= 2 && line.amount() == 0
-                    && !line.emphasis();
+            boolean head = line.number().isEmpty() || line.level() == 0 && line.number().length() <= 2
+                    && line.amount() == 0 && !line.emphasis();
             b.append("<tr class=\"").append(line.emphasis() ? "tot" : (line.level() == 1 ? "sub" : ""))
                     .append("\"><td>").append(esc(line.number())).append("</td><td>").append(esc(line.label()));
             if (!line.note().isEmpty()) {

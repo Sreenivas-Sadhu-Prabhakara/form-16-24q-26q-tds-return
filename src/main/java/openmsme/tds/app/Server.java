@@ -182,13 +182,13 @@ final class Server {
             }
             case "POST /api/deduction" -> {
                 Map<String, Object> body = body(ex);
-                store.update(b -> addDeduction(b, body));
-                sendJson(ex, 200, statementView(q));
+                String id = store.write(b -> addDeduction(b, body).id());
+                sendJson(ex, 200, rowView(q, id));
             }
             case "PUT /api/deduction" -> {
                 Map<String, Object> body = body(ex);
                 store.update(b -> updateDeduction(b, id(q), body));
-                sendJson(ex, 200, statementView(q));
+                sendJson(ex, 200, rowView(q, id(q)));
             }
             case "DELETE /api/deduction" -> {
                 store.update(b -> b.deleteDeduction(id(q)));
@@ -242,6 +242,16 @@ final class Server {
 
     private Map<String, Object> statementView(Map<String, String> q) {
         return store.read(b -> Codec.statement(statement(b, q)));
+    }
+
+    /** The open statement after a row is saved, naming the statement the row went to when that is another one. */
+    private Map<String, Object> rowView(Map<String, String> q, String rowId) {
+        Map<String, Object> m = statementView(q);
+        Deduction d = store.read(b -> b.deduction(rowId));
+        if (d.form() != form(q) || !d.quarter().equals(quarter(q))) {
+            m.put("rowWentTo", "Form " + d.form().name(d.quarter().law()) + " · " + d.quarter().label());
+        }
+        return m;
     }
 
     private Statement statement(Book b, Map<String, String> q) {
@@ -323,7 +333,7 @@ final class Server {
                 }
                 for (FormType form : FormType.values()) {
                     boolean any = book.deductions().stream()
-                            .anyMatch(d -> d.form() == form && quarter.contains(d.deductionDate()));
+                            .anyMatch(d -> d.form() == form && d.quarter().equals(quarter));
                     if (!any) {
                         continue;
                     }

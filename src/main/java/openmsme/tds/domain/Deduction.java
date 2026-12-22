@@ -107,7 +107,10 @@ public final class Deduction {
         return creditDate;
     }
 
-    /** The Act this payment falls under: the earlier of credit or payment decides, not the deduction. */
+    /**
+     * The Act this payment falls under: the earlier of credit or payment decides, not the deduction. Salary goes
+     * by its payment alone (s.192, now s.392), which is what the date of a salary row is.
+     */
     public TdsLaw law() {
         return TdsLaw.on(creditDate);
     }
@@ -138,8 +141,18 @@ public final class Deduction {
         return amountPaid == 0 ? -1 : Math.round(deducted() * 10_000.0 / amountPaid);
     }
 
-    /** The quarter the statement carrying this row covers: the quarter tax was deducted in. */
+    /**
+     * The quarter the statement carrying this row covers: the quarter tax was deducted in. The exception is a
+     * payment of the 1961 Act deducted after that Act ended. It goes on the old form, and the last quarter the old
+     * forms cover is January-March 2026:
+     * https://taxguru.in/income-tax/quarterly-tds-tcs-statements-forms-138-140-144-143-rpu-fvu.html
+     */
     public Quarter quarter() {
-        return Quarter.of(deductionDate);
+        return deductedAfterItsActEnded() ? Quarter.of(TdsLaw.SWITCH.minusDays(1)) : Quarter.of(deductionDate);
+    }
+
+    /** Paid or credited by 31 March 2026, but tax was deducted from 1 April 2026 on. */
+    public boolean deductedAfterItsActEnded() {
+        return law() != TdsLaw.on(deductionDate);
     }
 }

@@ -108,6 +108,14 @@ class ServerTest {
 
         st = json(call("DELETE", "/api/deduction?id=D3&q=2026-2&form=26Q", null));
         assertEquals(Boolean.TRUE, st.get("ready"), r(st));
+        assertFalse(st.containsKey("rowWentTo"));
+
+        // A row whose dates put it in another statement is not on this screen: the answer says where it went.
+        st = json(call("POST", "/api/deduction?q=2026-2&form=26Q",
+                "{\"pan\":\"AABCV5678G\",\"section\":\"194C\",\"amountPaid\":\"50000\",\"tds\":\"500\","
+                + "\"creditDate\":\"2026-03-31\",\"deductionDate\":\"2026-07-20\"}"));
+        assertEquals("Form 26Q · Q4 FY 2025-26 (Jan-Mar 2026)", st.get("rowWentTo"));
+        json(call("DELETE", "/api/deduction?id=D4&q=2026-2&form=26Q", null));
 
         Map<String, Object> state = json(call("GET", "/api/state", null));
         assertEquals("2026-10-15", state.get("today"));

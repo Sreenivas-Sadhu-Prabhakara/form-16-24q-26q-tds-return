@@ -78,3 +78,16 @@ body.sheet section.page { margin-bottom: 28px; }
 .topbar #data-file { font-family: var(--mono); font-size: .7rem; color: var(--ink-3);
   max-width: 34ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: rtl; }
 @media (max-width: 700px) { .topbar #data-file { display: none; } }
+
+/* On a phone the registers stack: one block per row, each figure beside its column's name. */
+@media (max-width: 560px) {
+  table.board:not(.sheetlike), table.board:not(.sheetlike) tr, table.board:not(.sheetlike) td { display: block; }
+  table.board:not(.sheetlike) tr.head, table.board:not(.sheetlike) td:empty { display: none; }
+  table.board:not(.sheetlike) tr { border-bottom: 1px solid var(--line-2); padding: 8px 0; }
+  table.board:not(.sheetlike) td, table.board:not(.sheetlike) td.num { border: 0; padding: 3px 4px; text-align: left; white-space: normal; }
+  table.board:not(.sheetlike) td[data-l]:not([data-l=""]) { display: grid; grid-template-columns: 38% 1fr; gap: 10px; }
+  table.board:not(.sheetlike) td[data-l]:not([data-l=""]):empty { display: none; }
+  table.board:not(.sheetlike) td[data-l]:not([data-l=""])::before { content: attr(data-l); font-family: var(--sans, inherit); font-size: .78rem; color: var(--ink-3); }
+  table.board:not(.sheetlike) td .chip { justify-self: start; white-space: normal; }
+  body.sheet td.num, body.sheet th.num { white-space: normal; }
+}

@@ -106,6 +106,12 @@ class StoreTest {
         assertEquals("{ not json", Files.readString(f));
     }
 
+    @Test
+    void anEmptyFileIsRefusedNotOpenedAsANewRegister() throws IOException {
+        Path f = Files.createFile(dir.resolve("data.json"));
+        assertTrue(assertThrows(IOException.class, () -> Store.open(f)).getMessage().contains("is empty"));
+    }
+
     /** saved-by-v1.json was written by the published version, with its wrong rebate defaults in it. */
     @Test
     void aFileFromTheEarlierVersionKeepsItsFiguresUntilTheUserTakesTheCurrentOnes() throws IOException {
