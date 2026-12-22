@@ -3,18 +3,13 @@ package openmsme.tds.domain;
 /** Which set of slabs and deductions the employee's tax is worked out under. */
 public enum Regime {
     /** The slabs and Chapter VI-A deductions outside s.115BAC. */
-    OLD("Old regime (with Chapter VI-A deductions)"),
-    /** The concessional slabs under s.115BAC of the Income-tax Act, 1961. */
-    NEW("s.115BAC regime");
+    OLD,
+    /** The concessional slabs under s.115BAC of the 1961 Act, s.202 of the 2025 Act. */
+    NEW;
 
-    private final String label;
-
-    Regime(String label) {
-        this.label = label;
-    }
-
-    public String label() {
-        return label;
+    public String label(TdsLaw law) {
+        return this == OLD ? "Old regime (with " + law.cite("Chapter VI-A") + " deductions)"
+                : "s." + law.cite("115BAC") + " regime";
     }
 
     public static Regime parse(String s) {

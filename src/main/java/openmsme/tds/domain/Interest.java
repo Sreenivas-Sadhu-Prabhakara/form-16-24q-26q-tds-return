@@ -5,11 +5,12 @@ import java.time.MonthDay;
 import java.time.temporal.ChronoUnit;
 
 /**
- * Interest under s.201(1A) of the Income-tax Act, 1961 and the fee under
- * s.234E, computed from the editable {@link Params}.
+ * Interest on late deduction and late deposit, and the fee for a late statement,
+ * computed from the editable {@link Params}. They are s.201(1A) and s.234E of the
+ * 1961 Act, and s.398 and s.427 of the 2025 Act; the rates and dates are the same.
  *
  * <p><strong>How a "month or part of a month" is counted here.</strong> Both
- * limbs of s.201(1A) charge interest "for every month or part of a month". This
+ * limbs charge interest "for every month or part of a month". This
  * tool counts <em>calendar months touched</em>: tax deducted on 5 January and
  * deposited on 10 February is two months, because part of January and part of
  * February are each a month. That is the reckoning the department applies in
@@ -33,7 +34,7 @@ public final class Interest {
         return (int) months + 1;
     }
 
-    /** Rule 30: by the 7th of the following month, and for March by 30 April — both editable. */
+    /** Rule 30, now rule 218: by the 7th of the following month, and for March by 30 April — both editable. */
     public static LocalDate depositDue(LocalDate deductionDate, Params params) {
         if (deductionDate.getMonthValue() == 3) {
             MonthDay md = params.marchDepositBy();
@@ -43,13 +44,13 @@ public final class Interest {
         return nextMonth.withDayOfMonth(Math.min(params.depositByDayOfNextMonth(), nextMonth.lengthOfMonth()));
     }
 
-    /** s.201(1A)(i): the amount was paid or credited before tax was deducted from it. */
+    /** s.201(1A)(i), now s.398: the amount was paid or credited before tax was deducted from it. */
     public static long onLateDeduction(Deduction d, Params params) {
         int months = monthsOrPart(d.creditDate(), d.deductionDate());
         return months == 0 ? 0 : Money.bps(d.deducted(), (long) params.lateDeductionBpsPerMonth() * months);
     }
 
-    /** s.201(1A)(ii): the tax was deducted in time but deposited after the due date. */
+    /** s.201(1A)(ii), now s.398: the tax was deducted in time but deposited after the due date. */
     public static long onLateDeposit(Deduction d, LocalDate depositDate, Params params) {
         if (depositDate == null || !depositDate.isAfter(depositDue(d.deductionDate(), params))) {
             return 0;
@@ -64,7 +65,7 @@ public final class Interest {
     }
 
     /**
-     * s.234E: a fee for each day the statement is late, capped at the tax
+     * s.234E, now s.427: a fee for each day the statement is late, capped at the tax
      * deductible in that statement. The cap is part of the section itself.
      */
     public static long lateFilingFee(LocalDate due, LocalDate filedOn, long taxDeductible, Params params) {

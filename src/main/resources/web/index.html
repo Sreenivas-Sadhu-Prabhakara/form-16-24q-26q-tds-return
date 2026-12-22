@@ -27,11 +27,11 @@
 
   <section class="hero">
     <p class="eyebrow">Services · accountants and payroll · India</p>
-    <h1>Form 16 &amp; 24Q/26Q TDS return prep</h1>
-    <p class="lede">Keep the salary and vendor deduction register and the challans you have paid, reconcile the two challan by challan before the statement goes out, see the s.201(1A) interest and s.234E fee your own figures imply, and work out Form 16 Part-B for every employee.</p>
+    <h1>TDS return prep: Forms 138, 140 and 130</h1>
+    <p class="lede">Keep the salary and vendor deduction register and the challans you have paid, reconcile the two challan by challan before the statement goes out, see the interest and late fee your own figures imply, and work out the salary certificate computation for every employee. Quarters from April 2026 are prepared as <strong>Forms 138 and 140</strong>, with Form 130; quarters up to March 2026 stay on <strong>24Q and 26Q</strong>, with Form 16.</p>
     <div class="who">
       <span class="pill">Small firms' accountants and payroll processors</span>
-      <span class="pill reg">s.192 · s.194 · s.200(3) · s.201(1A) · s.203 · s.234E · TRACES</span>
+      <span class="pill reg">ss.392 · 393 · 395 · 397 · 398 · 427 (from 1 April 2026) · ss.192 · 194 · 200 · 201 · 203 · 234E (before) · TRACES</span>
       <span class="pill">Runs on your machine</span>
     </div>
   </section>
@@ -41,6 +41,13 @@
   <div class="note" id="layout-note">
     <p><strong>Read this first.</strong> <span id="disclaimer"></span> Every rate, slab, cap and due date below is a parameter you can edit under <em>Rates in use</em> — check each one against the Finance Act for the year you are certifying and against the validation utility you file with.</p>
   </div>
+
+  <section class="panel" id="outdated-panel" aria-labelledby="outdated-title" hidden>
+    <h2 id="outdated-title">Saved figures that are out of date</h2>
+    <p>These were saved by you or by an earlier version of this tool, and they belong to a different year. They are still in use: nothing has been changed. New-regime certificates worked on them show the wrong tax.</p>
+    <ul class="findings" id="outdated"></ul>
+    <div class="btnrow"><button class="btn primary" type="button" id="outdated-take">Use the current figures</button></div>
+  </section>
 
   <section class="panel">
     <h2>Who is filing</h2>
@@ -57,15 +64,15 @@
 
   <section class="panel">
     <h2>Deductees</h2>
-    <p class="hint">An <strong>employee</strong>'s deductions go in Form 24Q under s.192 and end in a Form 16; a <strong>vendor</strong>'s go in Form 26Q. The PAN decides who the row belongs to, so only its structure is checked here — whether it exists and is active is something only the department can say.</p>
+    <p class="hint">An <strong>employee</strong>'s deductions go in Form 138 under s.392 and end in a Form 130; a <strong>vendor</strong>'s go in Form 140. For quarters up to March 2026 these are Forms 24Q (s.192), 16 and 26Q. The PAN decides who the row belongs to, so only its structure is checked here — whether it exists and is active is something only the department can say.</p>
     <div tabindex="0" class="tablewrap"><table class="board" id="deductees"></table></div>
     <form id="deductee-form" class="grid3">
       <div class="field"><label for="p-pan">PAN</label><input type="text" id="p-pan" name="pan" maxlength="10" required></div>
       <div class="field"><label for="p-name">Name</label><input type="text" id="p-name" name="name" required></div>
       <div class="field"><label for="p-kind">In which statement</label>
         <select id="p-kind" name="kind">
-          <option value="EMPLOYEE">Employee — Form 24Q</option>
-          <option value="VENDOR">Vendor — Form 26Q</option>
+          <option value="EMPLOYEE">Employee — Form 138 (24Q up to March 2026)</option>
+          <option value="VENDOR">Vendor — Form 140 (26Q up to March 2026)</option>
         </select></div>
       <div class="field"><label for="p-note">Note <span class="hint">payroll number, certificate reference</span></label><input type="text" id="p-note" name="note"></div>
       <div class="btnrow"><button class="btn primary" type="submit">Save deductee</button></div>
@@ -76,11 +83,11 @@
     <h2>Statements</h2>
     <div tabindex="0" class="tablewrap"><table class="board" id="statements"></table></div>
     <form id="open-form" class="grid3">
-      <div class="field"><label for="o-fy">Financial year starts in</label><input type="number" id="o-fy" min="2000" max="2100" step="1" required></div>
+      <div class="field"><label for="o-fy">Financial or tax year starts in</label><input type="number" id="o-fy" min="2000" max="2100" step="1" required></div>
       <div class="field"><label for="o-q">Quarter</label>
         <select id="o-q"><option value="1">Q1 Apr–Jun</option><option value="2">Q2 Jul–Sep</option><option value="3">Q3 Oct–Dec</option><option value="4">Q4 Jan–Mar</option></select></div>
       <div class="field"><label for="o-form">Form</label>
-        <select id="o-form"><option value="26Q">26Q — non-salary</option><option value="24Q">24Q — salary</option></select></div>
+        <select id="o-form"><option value="26Q">140 — non-salary (26Q up to March 2026)</option><option value="24Q">138 — salary (24Q up to March 2026)</option></select></div>
       <div class="btnrow"><button class="btn primary" type="submit">Open the quarter</button></div>
     </form>
   </section>
@@ -102,7 +109,7 @@
       <div class="field"><label for="c-surcharge">Surcharge (₹)</label><input type="text" id="c-surcharge" name="surcharge" inputmode="decimal"></div>
       <div class="field"><label for="c-cess">Cess (₹)</label><input type="text" id="c-cess" name="cess" inputmode="decimal"></div>
       <div class="field"><label for="c-interest">Interest (₹)</label><input type="text" id="c-interest" name="interest" inputmode="decimal"></div>
-      <div class="field"><label for="c-fee">Fee u/s 234E (₹)</label><input type="text" id="c-fee" name="fee" inputmode="decimal"></div>
+      <div class="field"><label for="c-fee">Fee u/s <span data-cite="234E">234E</span> (₹)</label><input type="text" id="c-fee" name="fee" inputmode="decimal"></div>
       <div class="field"><label for="c-others">Others (₹)</label><input type="text" id="c-others" name="others" inputmode="decimal"></div>
       <div class="field"><label for="c-note">Note</label><input type="text" id="c-note" name="note"></div>
       <div class="btnrow">
@@ -116,13 +123,13 @@
     <form id="row-form" class="grid3">
       <input type="hidden" id="r-id">
       <div class="field"><label for="r-pan">Deductee</label><select id="r-pan" name="pan" required></select></div>
-      <div class="field"><label for="r-section">Section <span class="hint">as you will file it</span></label><input type="text" id="r-section" name="section" list="sections" required></div>
+      <div class="field"><label for="r-section"><span id="r-section-label">Section</span> <span class="hint">as you will file it</span></label><input type="text" id="r-section" name="section" list="sections" required></div>
       <div class="field"><label for="r-challanId">Challan</label><select id="r-challanId" name="challanId"></select></div>
       <div class="field"><label for="r-amountPaid">Amount paid or credited (₹)</label><input type="text" id="r-amountPaid" name="amountPaid" inputmode="decimal" required></div>
       <div class="field"><label for="r-tds">Tax deducted (₹)</label><input type="text" id="r-tds" name="tds" inputmode="decimal" required></div>
       <div class="field"><label for="r-surcharge">Surcharge (₹)</label><input type="text" id="r-surcharge" name="surcharge" inputmode="decimal"></div>
       <div class="field"><label for="r-cess">Cess (₹)</label><input type="text" id="r-cess" name="cess" inputmode="decimal"></div>
-      <div class="field"><label for="r-creditDate">Date paid or credited</label><input type="date" id="r-creditDate" name="creditDate" required></div>
+      <div class="field"><label for="r-creditDate">Date paid or credited <span class="hint">the earlier of the two</span></label><input type="date" id="r-creditDate" name="creditDate" required></div>
       <div class="field"><label for="r-deductionDate">Date of deduction</label><input type="date" id="r-deductionDate" name="deductionDate" required></div>
       <div class="field"><label for="r-note">Note <span class="hint">invoice or voucher</span></label><input type="text" id="r-note" name="note"></div>
       <div class="btnrow">
@@ -130,11 +137,7 @@
         <button class="btn ghost" type="button" id="row-cancel" hidden>Cancel</button>
       </div>
     </form>
-    <datalist id="sections">
-      <option value="192"></option><option value="194A"></option><option value="194C"></option>
-      <option value="194H"></option><option value="194I"></option><option value="194J"></option>
-      <option value="194O"></option><option value="194Q"></option>
-    </datalist>
+    <datalist id="sections"></datalist>
 
     <h3>What to fix before filing</h3>
     <ul class="findings" id="findings"></ul>
@@ -150,10 +153,10 @@
   </section>
 
   <section class="panel">
-    <h2>Form 16 Part B</h2>
-    <p class="hint">Part A — the quarterly summary of tax deducted and deposited — is generated and signed by TRACES from your accepted 24Q statements and cannot be produced here. This works out Part B and shows the quarterly figures from your own register, so you can check them against the Part A you download before merging the two.</p>
+    <h2>Form 130 Part C (Form 16 Part B)</h2>
+    <p class="hint">For salary from April 2026 the certificate is Form 130; for FY 2025-26 and earlier it is Form 16. Its quarterly summary of tax deducted and deposited is generated by TRACES from your accepted statements and cannot be produced here. This works out the computation (Part C of Form 130, Part B of Form 16) and shows the quarterly figures from your own register, so you can check them against the certificate you download.</p>
     <form id="f16-form" class="grid3">
-      <div class="field"><label for="x-fy">Financial year starts in</label><input type="number" id="x-fy" min="2000" max="2100" step="1" required></div>
+      <div class="field"><label for="x-fy">Financial or tax year starts in</label><input type="number" id="x-fy" min="2000" max="2100" step="1" required></div>
       <div class="field"><label for="x-pan">Employee</label><select id="x-pan"></select></div>
       <div class="btnrow">
         <button class="btn primary" type="submit">Work it out</button>
@@ -168,23 +171,23 @@
       <p class="hint">Your own payroll figures. Surcharge is entered rather than computed: it applies well above this range and needs marginal relief, which this tool deliberately does not attempt.</p>
       <form id="salary-form" class="grid3">
         <div class="field"><label for="s-regime">Regime</label>
-          <select id="s-regime" name="regime"><option value="NEW">s.115BAC regime</option><option value="OLD">Old regime (with Chapter VI-A)</option></select></div>
-        <div class="field"><label for="s-salary17x1">Salary u/s 17(1) (₹)</label><input type="text" id="s-salary17x1" name="salary17x1" inputmode="decimal"></div>
-        <div class="field"><label for="s-perquisites17x2">Perquisites u/s 17(2) (₹)</label><input type="text" id="s-perquisites17x2" name="perquisites17x2" inputmode="decimal"></div>
-        <div class="field"><label for="s-profitsInLieu17x3">Profits in lieu u/s 17(3) (₹)</label><input type="text" id="s-profitsInLieu17x3" name="profitsInLieu17x3" inputmode="decimal"></div>
-        <div class="field"><label for="s-exemptUnderSection10">Exempt u/s 10 (₹)</label><input type="text" id="s-exemptUnderSection10" name="exemptUnderSection10" inputmode="decimal"></div>
+          <select id="s-regime" name="regime"><option value="NEW">New regime (s.202, was s.115BAC)</option><option value="OLD">Old regime (with Chapter VIII, was VI-A)</option></select></div>
+        <div class="field"><label for="s-salary17x1">Salary u/s <span data-cite="17(1)">17(1)</span> (₹)</label><input type="text" id="s-salary17x1" name="salary17x1" inputmode="decimal"></div>
+        <div class="field"><label for="s-perquisites17x2">Perquisites u/s <span data-cite="17(2)">17(2)</span> (₹)</label><input type="text" id="s-perquisites17x2" name="perquisites17x2" inputmode="decimal"></div>
+        <div class="field"><label for="s-profitsInLieu17x3">Profits in lieu u/s <span data-cite="17(3)">17(3)</span> (₹)</label><input type="text" id="s-profitsInLieu17x3" name="profitsInLieu17x3" inputmode="decimal"></div>
+        <div class="field"><label for="s-exemptUnderSection10">Exempt u/s <span data-cite="10">10</span> (₹)</label><input type="text" id="s-exemptUnderSection10" name="exemptUnderSection10" inputmode="decimal"></div>
         <div class="field"><label for="s-exemptNote">Which exemptions</label><input type="text" id="s-exemptNote" name="exemptNote"></div>
-        <div class="field"><label for="s-entertainment16xii">Entertainment allowance u/s 16(ii) (₹)</label><input type="text" id="s-entertainment16xii" name="entertainment16xii" inputmode="decimal"></div>
-        <div class="field"><label for="s-professionalTax16xiii">Tax on employment u/s 16(iii) (₹)</label><input type="text" id="s-professionalTax16xiii" name="professionalTax16xiii" inputmode="decimal"></div>
-        <div class="field"><label for="s-otherIncome192x2B">Other income u/s 192(2B) (₹)</label><input type="text" id="s-otherIncome192x2B" name="otherIncome192x2B" inputmode="decimal"></div>
+        <div class="field"><label for="s-entertainment16xii">Entertainment allowance u/s <span data-cite="16(ii)">16(ii)</span> (₹)</label><input type="text" id="s-entertainment16xii" name="entertainment16xii" inputmode="decimal"></div>
+        <div class="field"><label for="s-professionalTax16xiii">Tax on employment u/s <span data-cite="16(iii)">16(iii)</span> (₹)</label><input type="text" id="s-professionalTax16xiii" name="professionalTax16xiii" inputmode="decimal"></div>
+        <div class="field"><label for="s-otherIncome192x2B">Other income u/s <span data-cite="192(2B)">192(2B)</span> (₹)</label><input type="text" id="s-otherIncome192x2B" name="otherIncome192x2B" inputmode="decimal"></div>
         <div class="field"><label for="s-housePropertyLoss">Loss from house property (₹)</label><input type="text" id="s-housePropertyLoss" name="housePropertyLoss" inputmode="decimal"></div>
-        <div class="field"><label for="s-ded80c">80C + 80CCC + 80CCD(1) (₹)</label><input type="text" id="s-ded80c" name="ded80c" inputmode="decimal"></div>
-        <div class="field"><label for="s-ded80ccd1b">80CCD(1B) — extra NPS (₹)</label><input type="text" id="s-ded80ccd1b" name="ded80ccd1b" inputmode="decimal"></div>
-        <div class="field"><label for="s-ded80ccd2">80CCD(2) — employer NPS (₹)</label><input type="text" id="s-ded80ccd2" name="ded80ccd2" inputmode="decimal"></div>
-        <div class="field"><label for="s-dedOtherChapterVia">Other Chapter VI-A (₹)</label><input type="text" id="s-dedOtherChapterVia" name="dedOtherChapterVia" inputmode="decimal"></div>
+        <div class="field"><label for="s-ded80c">Own savings, s.<span data-cite="80C, 80CCC and 80CCD(1)">80C, 80CCC and 80CCD(1)</span> (₹)</label><input type="text" id="s-ded80c" name="ded80c" inputmode="decimal"></div>
+        <div class="field"><label for="s-ded80ccd1b">Extra NPS, s.<span data-cite="80CCD(1B)">80CCD(1B)</span> (₹)</label><input type="text" id="s-ded80ccd1b" name="ded80ccd1b" inputmode="decimal"></div>
+        <div class="field"><label for="s-ded80ccd2">Employer NPS, s.<span data-cite="80CCD(2)">80CCD(2)</span> (₹)</label><input type="text" id="s-ded80ccd2" name="ded80ccd2" inputmode="decimal"></div>
+        <div class="field"><label for="s-dedOtherChapterVia">Other <span data-cite="Chapter VI-A">Chapter VI-A</span> (₹)</label><input type="text" id="s-dedOtherChapterVia" name="dedOtherChapterVia" inputmode="decimal"></div>
         <div class="field"><label for="s-chapterViaNote">Which other deductions</label><input type="text" id="s-chapterViaNote" name="chapterViaNote"></div>
         <div class="field"><label for="s-surcharge">Surcharge (₹)</label><input type="text" id="s-surcharge" name="surcharge" inputmode="decimal"></div>
-        <div class="field"><label for="s-relief89">Relief u/s 89 (₹)</label><input type="text" id="s-relief89" name="relief89" inputmode="decimal"></div>
+        <div class="field"><label for="s-relief89">Relief u/s <span data-cite="89">89</span> (₹)</label><input type="text" id="s-relief89" name="relief89" inputmode="decimal"></div>
         <div class="btnrow"><button class="btn primary" type="submit">Save and work it out again</button></div>
       </form>
 
@@ -210,7 +213,7 @@
   </section>
 
   <div class="note">
-    <p>A working paper for the person who files, not a filing utility and not advice. It picks no section and no rate — enter what you have decided to deduct and it checks that the register, the challans and the certificate agree with each other. Nothing is uploaded anywhere; the statement still has to be prepared and validated in the utility you file with.</p>
+    <p>A working paper for the person who files, not a filing utility and not advice. It picks no section, payment code or rate — enter what you have decided to deduct and it checks that the register, the challans and the certificate agree with each other. Nothing is uploaded anywhere; the statement still has to be prepared and validated in the utility you file with.</p>
   </div>
 </main>
 

@@ -131,7 +131,7 @@ final class Server {
             case "GET /api/worksheet.csv" -> {
                 String csv = store.read(b -> ReturnLayout.worksheetCsv(statement(b, q)));
                 ex.getResponseHeaders().set("Content-Disposition", "attachment; filename=\"tds-worksheet-"
-                        + form(q).code() + "-" + quarter(q).key() + ".csv\"");
+                        + form(q).name(quarter(q).law()) + "-" + quarter(q).key() + ".csv\"");
                 send(ex, 200, "text/csv; charset=utf-8", csv);
             }
             case "GET /api/form16.html" -> {
@@ -282,6 +282,17 @@ final class Server {
                 params.add(pm);
             }
             m.put("params", params);
+            List<Object> outdated = new ArrayList<>();
+            for (Params.Outdated o : book.params().outdated()) {
+                Map<String, Object> om = new LinkedHashMap<>();
+                om.put("key", o.key());
+                om.put("label", o.label());
+                om.put("saved", o.saved());
+                om.put("current", o.current());
+                om.put("why", o.why());
+                outdated.add(om);
+            }
+            m.put("outdated", outdated);
 
             List<Object> people = new ArrayList<>();
             for (Deductee d : book.deductees().values()) {
@@ -290,6 +301,7 @@ final class Server {
                 dm.put("name", d.name());
                 dm.put("kind", d.kind().name());
                 dm.put("form", d.kind().form().code());
+                dm.put("formNames", d.kind().form().bothNames());
                 dm.put("note", d.note());
                 dm.put("panValid", Pan.valid(d.pan()));
                 dm.put("panStatus", Pan.status(d.pan()));
@@ -320,6 +332,7 @@ final class Server {
                     sm.put("quarter", quarter.key());
                     sm.put("label", quarter.label());
                     sm.put("form", form.code());
+                    sm.put("formName", form.name(quarter.law()));
                     sm.put("rows", st.rows().size());
                     sm.put("deducted", Money.plain(st.totals().deducted()));
                     sm.put("ready", st.ready());
@@ -367,7 +380,7 @@ final class Server {
         try {
             return Integer.parseInt(q.getOrDefault("fy", "").trim());
         } catch (NumberFormatException e) {
-            throw new IllegalArgumentException("fy must be the year the financial year starts in, e.g. 2026");
+            throw new IllegalArgumentException("fy must be the year the financial or tax year starts in, e.g. 2026");
         }
     }
 

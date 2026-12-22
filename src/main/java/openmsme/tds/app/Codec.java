@@ -23,6 +23,7 @@ import openmsme.tds.domain.Quarter;
 import openmsme.tds.domain.Regime;
 import openmsme.tds.domain.SalaryDetail;
 import openmsme.tds.domain.Statement;
+import openmsme.tds.domain.TdsLaw;
 
 /**
  * Converts the register to and from the plain maps and lists {@link Json} reads
@@ -120,6 +121,13 @@ final class Codec {
     static Params params(Map<String, Object> m) {
         Map<String, String> text = new LinkedHashMap<>();
         m.forEach((k, v) -> text.put(k, v == null ? "" : String.valueOf(v)));
+        // A file from before the figures were split by year used one set for every year: carry it to
+        // both, so nothing saved changes by itself. Params.outdated() then says what is out of date.
+        for (String key : List.of("rebateIncomeCapNew", "rebateMaxNew", "slabsNew")) {
+            if (text.containsKey(key)) {
+                text.putIfAbsent(key + "2024", text.get(key));
+            }
+        }
         return Params.defaults().edit(text);
     }
 
@@ -231,6 +239,18 @@ final class Codec {
         m.put("quarterLabel", st.quarter().label());
         m.put("financialYear", st.quarter().financialYear());
         m.put("form", st.form().code());
+        TdsLaw law = st.quarter().law();
+        m.put("formName", st.form().name(law));
+        m.put("cites", new LinkedHashMap<String, Object>(law.cites()));
+        m.put("sectionLabel", law.sectionLabel());
+        List<Object> choices = new ArrayList<>();
+        law.sectionChoices(st.form()).forEach((value, label) -> {
+            Map<String, Object> cm = new LinkedHashMap<>();
+            cm.put("value", value);
+            cm.put("label", label);
+            choices.add(cm);
+        });
+        m.put("sectionChoices", choices);
         m.put("compiledOn", st.compiledOn().toString());
         m.put("filedOn", st.filedOn() == null ? "" : st.filedOn().toString());
         m.put("due", st.due().toString());
@@ -287,6 +307,7 @@ final class Codec {
         m.put("name", f.name());
         m.put("financialYear", f.financialYear());
         m.put("fyStartYear", f.fyStartYear());
+        m.put("cites", new LinkedHashMap<String, Object>(f.law().cites()));
         m.put("regime", f.detail().regime().name());
         m.put("totalIncome", Money.plain(f.totalIncome()));
         m.put("netTaxPayable", Money.plain(f.netTaxPayable()));

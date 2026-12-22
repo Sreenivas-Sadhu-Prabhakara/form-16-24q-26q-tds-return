@@ -2,7 +2,7 @@ package openmsme.tds.domain;
 
 import java.time.LocalDate;
 
-/** A small register: one employer, one employee, one vendor, Q2 of FY 2026-27. */
+/** A small register: one employer, one employee, one vendor, Q2 of tax year 2026-27. */
 final class Fixtures {
 
     static final LocalDate TODAY = LocalDate.of(2026, 10, 15);
@@ -22,12 +22,12 @@ final class Fixtures {
         return b;
     }
 
-    /** A reconciled Q2 26Q: one vendor row of ₹1,000 tax under a challan that covers exactly that. */
+    /** A reconciled Q2 Form 140: one vendor row of ₹1,000 tax under a challan that covers exactly that. */
     static Book reconciledQ2() {
         Book b = book();
         Challan c = b.addChallan(FormType.Q26, "0510308", "00042", LocalDate.parse("2026-08-07"),
                 Money.parse("1000"), 0, 0, 0, 0, 0, "");
-        b.addDeduction(VENDOR, "194C", Money.parse("100000"), Money.parse("1000"), 0, 0,
+        b.addDeduction(VENDOR, "1023", Money.parse("100000"), Money.parse("1000"), 0, 0,
                 LocalDate.parse("2026-07-10"), LocalDate.parse("2026-07-10"), c.id(), "invoice 118");
         return b;
     }

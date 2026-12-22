@@ -1,0 +1,172 @@
+{
+  "format": 1,
+  "nextId": 5,
+  "deductor": {
+    "name": "Sunrise",
+    "tan": "BLRS12345B",
+    "pan": "",
+    "address": "",
+    "responsiblePerson": "",
+    "designation": ""
+  },
+  "params": {
+    "lateDeductionBpsPerMonth": "1",
+    "lateDepositBpsPerMonth": "1.5",
+    "feePerDayPaise": "200.00",
+    "depositByDayOfNextMonth": "7",
+    "marchDepositBy": "04-30",
+    "statementDue": "07-31, 10-31, 01-31, 05-31",
+    "form16Due": "06-15",
+    "cessBps": "4",
+    "standardDeductionOld": "50000.00",
+    "standardDeductionNew": "75000.00",
+    "housePropertyLossCap": "200000.00",
+    "rebateIncomeCapOld": "500000.00",
+    "rebateMaxOld": "12500.00",
+    "rebateIncomeCapNew": "700000.00",
+    "rebateMaxNew": "25000.00",
+    "cap80c": "150000.00",
+    "cap80ccd1b": "50000.00",
+    "newRegimeAllowsChapterVia": "false",
+    "slabsOld": "250000:0, 500000:5, 1000000:20, 0:30",
+    "slabsNew": "400000:0, 800000:5, 1200000:10, 1600000:15, 2000000:20, 2400000:25, 0:30",
+    "roundTotalIncomeToRupees": "10"
+  },
+  "deductees": [
+    {
+      "pan": "AABPV5678G",
+      "name": "Vinay Transport",
+      "kind": "VENDOR",
+      "note": "",
+      "salaries": {}
+    },
+    {
+      "pan": "ABCPK1234F",
+      "name": "Anita Rao",
+      "kind": "EMPLOYEE",
+      "note": "",
+      "salaries": {
+        "2024": {
+          "regime": "NEW",
+          "salary17x1": "1200000.00",
+          "perquisites17x2": "0.00",
+          "profitsInLieu17x3": "0.00",
+          "exemptUnderSection10": "0.00",
+          "exemptNote": "",
+          "entertainment16xii": "0.00",
+          "professionalTax16xiii": "0.00",
+          "otherIncome192x2B": "0.00",
+          "housePropertyLoss": "0.00",
+          "ded80c": "0.00",
+          "ded80ccd1b": "0.00",
+          "ded80ccd2": "0.00",
+          "dedOtherChapterVia": "0.00",
+          "chapterViaNote": "",
+          "surcharge": "0.00",
+          "relief89": "0.00"
+        },
+        "2025": {
+          "regime": "NEW",
+          "salary17x1": "1200000.00",
+          "perquisites17x2": "0.00",
+          "profitsInLieu17x3": "0.00",
+          "exemptUnderSection10": "0.00",
+          "exemptNote": "",
+          "entertainment16xii": "0.00",
+          "professionalTax16xiii": "0.00",
+          "otherIncome192x2B": "0.00",
+          "housePropertyLoss": "0.00",
+          "ded80c": "0.00",
+          "ded80ccd1b": "0.00",
+          "ded80ccd2": "0.00",
+          "dedOtherChapterVia": "0.00",
+          "chapterViaNote": "",
+          "surcharge": "0.00",
+          "relief89": "0.00"
+        },
+        "2026": {
+          "regime": "NEW",
+          "salary17x1": "1200000.00",
+          "perquisites17x2": "0.00",
+          "profitsInLieu17x3": "0.00",
+          "exemptUnderSection10": "0.00",
+          "exemptNote": "",
+          "entertainment16xii": "0.00",
+          "professionalTax16xiii": "0.00",
+          "otherIncome192x2B": "0.00",
+          "housePropertyLoss": "0.00",
+          "ded80c": "0.00",
+          "ded80ccd1b": "0.00",
+          "ded80ccd2": "0.00",
+          "dedOtherChapterVia": "0.00",
+          "chapterViaNote": "",
+          "surcharge": "0.00",
+          "relief89": "0.00"
+        }
+      }
+    }
+  ],
+  "challans": [
+    {
+      "id": "C1",
+      "form": "26Q",
+      "bsrCode": "0510308",
+      "serial": "42",
+      "depositDate": "2026-09-20",
+      "tds": "1000.00",
+      "surcharge": "0.00",
+      "cess": "0.00",
+      "interest": "0.00",
+      "fee": "0.00",
+      "others": "0.00",
+      "note": ""
+    },
+    {
+      "id": "C3",
+      "form": "26Q",
+      "bsrCode": "0510308",
+      "serial": "7",
+      "depositDate": "2026-04-30",
+      "tds": "500.00",
+      "surcharge": "0.00",
+      "cess": "0.00",
+      "interest": "0.00",
+      "fee": "0.00",
+      "others": "0.00",
+      "note": ""
+    }
+  ],
+  "deductions": [
+    {
+      "id": "D2",
+      "form": "26Q",
+      "pan": "AABPV5678G",
+      "section": "194C",
+      "amountPaid": "100000.00",
+      "tds": "1000.00",
+      "surcharge": "0.00",
+      "cess": "0.00",
+      "creditDate": "2026-07-10",
+      "deductionDate": "2026-07-10",
+      "challanId": "C1",
+      "note": ""
+    },
+    {
+      "id": "D4",
+      "form": "26Q",
+      "pan": "AABPV5678G",
+      "section": "194C",
+      "amountPaid": "50000.00",
+      "tds": "500.00",
+      "surcharge": "0.00",
+      "cess": "0.00",
+      "creditDate": "2026-03-31",
+      "deductionDate": "2026-03-31",
+      "challanId": "C3",
+      "note": ""
+    }
+  ],
+  "filings": {
+    "2025-4/26Q": "2026-05-20"
+  }
+}

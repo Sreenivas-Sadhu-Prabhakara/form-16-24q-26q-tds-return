@@ -63,6 +63,8 @@ public record Statement(
 
     public static Statement compile(Book book, Quarter quarter, FormType form, LocalDate today) {
         Params params = book.params();
+        TdsLaw law = quarter.law();
+        String formName = form.name(law);
         List<Finding> findings = new ArrayList<>();
         List<Row> rows = new ArrayList<>();
 
@@ -79,6 +81,7 @@ public record Statement(
         long interestDue = 0;
 
         for (Deduction d : mine) {
+            TdsLaw rowLaw = d.law();
             Deductee who = book.deductees().get(d.pan());
             Challan challan = d.challanId().isEmpty() ? null : book.challans().get(d.challanId());
             long lateDeduction = Interest.onLateDeduction(d, params);
@@ -99,11 +102,22 @@ public record Statement(
             } else if (who.kind().form() != form) {
                 findings.add(Finding.blocker(d.id(), who.name() + " is recorded as a "
                         + who.kind().name().toLowerCase() + ", whose deductions belong in Form "
-                        + who.kind().form().code() + ", not " + form.code() + "."));
+                        + who.kind().form().name(law) + ", not " + formName + "."));
             }
             if (!Pan.valid(d.pan())) {
                 findings.add(Finding.blocker(d.id(), "\"" + d.pan() + "\" is not the structure of a PAN"
                         + " (five letters, four digits, one letter). The statement will not validate without one."));
+            }
+            Finding section = rowLaw.checkSection(d.id(), d.section(), form);
+            if (section != null) {
+                findings.add(section);
+            }
+            if (rowLaw != law) {
+                findings.add(Finding.warning(d.id(), "paid or credited on " + d.creditDate() + ", before the "
+                        + law.title() + " began on " + TdsLaw.SWITCH + ", but deducted in this quarter. The "
+                        + rowLaw.title() + ", its section and Form " + form.name(rowLaw) + " apply to it, not Form "
+                        + formName + ". It is counted here by its date of deduction; confirm which statement carries"
+                        + " it before filing."));
             }
             if (challan == null) {
                 if (d.deducted() > 0) {
@@ -114,7 +128,7 @@ public record Statement(
             } else {
                 if (challan.form() != form) {
                     findings.add(Finding.blocker(d.id(), "challan " + challan.reference()
-                            + " is recorded against Form " + challan.form().code() + ", not " + form.code() + "."));
+                            + " is recorded against Form " + challan.form().name(law) + ", not " + formName + "."));
                 }
                 if (challan.depositDate().isBefore(d.deductionDate())) {
                     findings.add(Finding.blocker(d.id(), "the challan was deposited on " + challan.depositDate()
@@ -126,19 +140,20 @@ public record Statement(
             }
             if (d.amountPaid() > 0 && d.deducted() == 0) {
                 findings.add(Finding.warning(d.id(), "nothing was deducted from ₹" + Money.rupees(d.amountPaid())
-                        + " under s." + d.section() + ". Record the reason in the note — a certificate, a"
+                        + " under " + (rowLaw == TdsLaw.ACT_1961 ? "s." : "code ") + d.section()
+                        + ". Record the reason in the note — a certificate, a"
                         + " declaration, or a threshold not yet crossed."));
             }
             if (lateDeduction > 0) {
                 findings.add(Finding.warning(d.id(), "paid or credited on " + d.creditDate() + " but deducted on "
                         + d.deductionDate() + ": interest of ₹" + Money.rupees(lateDeduction)
-                        + " under s.201(1A)(i) (" + Interest.monthsOrPart(d.creditDate(), d.deductionDate())
+                        + " under s." + rowLaw.cite("201(1A)(i)") + " (" + Interest.monthsOrPart(d.creditDate(), d.deductionDate())
                         + " month(s) or part)."));
             }
             if (lateDeposit > 0) {
                 findings.add(Finding.warning(d.id(), "deposited " + days + " day(s) after the due date of "
                         + depositDue + ": interest of ₹"
-                        + Money.rupees(lateDeposit) + " under s.201(1A)(ii) ("
+                        + Money.rupees(lateDeposit) + " under s." + rowLaw.cite("201(1A)(ii)") + " ("
                         + Interest.monthsOrPart(d.deductionDate(), challan.depositDate())
                         + " month(s) or part, from the date of deduction)."));
             }
@@ -187,24 +202,24 @@ public record Statement(
 
         if (interestDue > challanInterest) {
             findings.add(Finding.blocker("", "interest of ₹" + Money.rupees(interestDue)
-                    + " arises under s.201(1A) on these rows, but the challans in this statement carry only ₹"
+                    + " arises under s." + law.cite("201(1A)") + " on these rows, but the challans in this statement carry only ₹"
                     + Money.rupees(challanInterest) + " of interest. Deposit the difference before filing."));
         }
         if (feeDue > 0) {
             String when = book.filedOn(quarter, form) != null
                     ? "filed on " + book.filedOn(quarter, form) : "not filed yet, as of " + today;
             findings.add(Finding.warning("", "the statement was due on " + due + " and is " + when + ": a fee of ₹"
-                    + Money.rupees(feeDue) + " arises under s.234E (₹" + Money.rupees(params.feePerDayPaise())
+                    + Money.rupees(feeDue) + " arises under s." + law.cite("234E") + " (₹" + Money.rupees(params.feePerDayPaise())
                     + " a day, capped at the tax deductible). A late statement is usually not accepted until the"
                     + " fee is deposited — confirm with the utility you file with."));
             if (feeDue > challanFee) {
                 findings.add(Finding.warning("", "₹" + Money.rupees(feeDue - challanFee)
-                        + " of the s.234E fee is not yet in any challan in this statement."));
+                        + " of the s." + law.cite("234E") + " fee is not yet in any challan in this statement."));
             }
         }
         if (mine.isEmpty()) {
             findings.add(Finding.warning("", "nothing is recorded for " + quarter.label() + " in Form "
-                    + form.code() + " yet."));
+                    + formName + " yet."));
         }
         Deductor deductor = book.deductor();
         if (deductor.name().isEmpty()) {
@@ -220,7 +235,7 @@ public record Statement(
                 if (who != null && !who.hasSalary(quarter.fyStartYear())) {
                     findings.add(Finding.warning("", "no salary detail is recorded for " + who.name() + " (" + pan
                             + ") for " + quarter.financialYear() + ". The fourth-quarter statement carries the"
-                            + " year-end salary breakup, and Form 16 Part-B cannot be worked out without it."));
+                            + " year-end salary breakup, and " + law.cite("Form 16") + " cannot be worked out without it."));
                 }
             }
         }

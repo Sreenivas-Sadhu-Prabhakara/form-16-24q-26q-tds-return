@@ -10,7 +10,7 @@ import java.util.List;
  * file with. They are <em>not</em> the file format of the Return Preparation
  * Utility, the File Validation Utility, or anything published by NSDL/Protean
  * or the Income Tax Department, and the printable certificate is not the
- * notified Form 16 layout either. This tool does not know those formats and
+ * notified Form 16 or Form 130 layout either. This tool does not know those formats and
  * does not claim to; nothing it writes can be uploaded anywhere.
  *
  * <p>Keeping all of it here means that when a column has to change, one file
@@ -22,9 +22,14 @@ import java.util.List;
  *       in the first column: {@code STATEMENT} (one header row), {@code CHALLAN}
  *       (one per challan, with what is allocated against it) and {@code ROW}
  *       (one per deductee row, with its challan, lateness and interest).</li>
- *   <li>{@link #form16Html} — the Part-B computation and this tool's own
+ *   <li>{@link #form16Html} — the salary certificate's computation and this tool's own
  *       quarterly summary, one printable page per employee.</li>
  * </ul>
+ *
+ * <p>Column names follow the Act of the quarter: a statement from April 2026 has
+ * {@code tax_year}, {@code payment_code_as_entered} and the s.398 and s.427
+ * columns where an earlier one has {@code financial_year},
+ * {@code section_as_entered}, s.201(1A) and s.234E. The order does not change.
  */
 public final class ReturnLayout {
 
@@ -39,21 +44,26 @@ public final class ReturnLayout {
     // ---------- the worksheet ----------
 
     public static String worksheetCsv(Statement st) {
+        boolean old = st.quarter().law() == TdsLaw.ACT_1961;
+        String formName = st.form().name(st.quarter().law());
         StringBuilder b = new StringBuilder(4096);
         b.append("record_type,field,value\r\n");
         b.append("NOTE,layout,").append(cell(DISCLAIMER)).append("\r\n");
         b.append("\r\n");
 
-        b.append("record_type,deductor_name,deductor_tan,deductor_pan,form,quarter,financial_year,")
+        b.append("record_type,deductor_name,deductor_tan,deductor_pan,form,quarter,")
+                .append(old ? "financial_year," : "tax_year,")
                 .append("quarter_from,quarter_to,statement_due,filed_on,compiled_on,rows,")
                 .append("amount_paid,tds,surcharge,cess,total_deducted,challan_tax_surcharge_cess,")
-                .append("challan_interest,challan_fee,interest_due_201_1a,fee_due_234e,blockers,warnings\r\n");
+                .append("challan_interest,challan_fee,")
+                .append(old ? "interest_due_201_1a,fee_due_234e," : "interest_due_398,fee_due_427,")
+                .append("blockers,warnings\r\n");
         Statement.Totals t = st.totals();
         b.append("STATEMENT,")
                 .append(cell(st.deductor().name())).append(',')
                 .append(cell(st.deductor().tan())).append(',')
                 .append(cell(st.deductor().pan())).append(',')
-                .append(st.form().code()).append(',')
+                .append(formName).append(',')
                 .append("Q").append(st.quarter().number()).append(',')
                 .append(cell(st.quarter().financialYear())).append(',')
                 .append(st.quarter().firstDay()).append(',')
@@ -83,7 +93,7 @@ public final class ReturnLayout {
             Challan c = line.challan();
             b.append("CHALLAN,")
                     .append(cell(c.id())).append(',')
-                    .append(c.form().code()).append(',')
+                    .append(c.form().name(st.quarter().law())).append(',')
                     .append(cell(c.bsrCode())).append(',')
                     .append(cell(c.serial())).append(',')
                     .append(c.depositDate()).append(',')
@@ -102,14 +112,17 @@ public final class ReturnLayout {
         b.append("\r\n");
 
         b.append("record_type,row_id,form,quarter,deductee_pan,deductee_name,pan_status,")
-                .append("section_as_entered,amount_paid,tds,surcharge,cess,total_deducted,effective_rate_pct,")
+                .append(old ? "section_as_entered," : "payment_code_as_entered,")
+                .append("amount_paid,tds,surcharge,cess,total_deducted,effective_rate_pct,")
                 .append("date_paid_or_credited,date_of_deduction,deposit_due_date,challan_id,challan_bsr,")
-                .append("challan_serial,challan_deposit_date,days_late,interest_201_1a_i,interest_201_1a_ii,note\r\n");
+                .append("challan_serial,challan_deposit_date,days_late,")
+                .append(old ? "interest_201_1a_i,interest_201_1a_ii," : "interest_398_late_deduction,interest_398_late_deposit,")
+                .append("note\r\n");
         for (Statement.Row r : st.rows()) {
             Deduction d = r.deduction();
             b.append("ROW,")
                     .append(cell(d.id())).append(',')
-                    .append(d.form().code()).append(',')
+                    .append(formName).append(',')
                     .append("Q").append(st.quarter().number()).append(',')
                     .append(cell(d.pan())).append(',')
                     .append(cell(r.name())).append(',')
@@ -143,13 +156,13 @@ public final class ReturnLayout {
         return b.toString();
     }
 
-    // ---------- the printable Part-B ----------
+    // ---------- the printable certificate working ----------
 
     public static String form16Html(List<Form16> certificates) {
         StringBuilder b = new StringBuilder(8192);
-        String title = certificates.size() == 1
-                ? "Form 16 Part B · " + esc(certificates.get(0).name())
-                : "Form 16 Part B · " + certificates.size() + " employees";
+        String title = (certificates.isEmpty() ? "Form 130 (Form 16)" : partName(certificates.get(0).law()))
+                + " · " + (certificates.size() == 1 ? esc(certificates.get(0).name())
+                : certificates.size() + " employees");
         b.append("<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n")
                 .append("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n")
                 .append("<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'self'; ")
@@ -169,12 +182,20 @@ public final class ReturnLayout {
         return b.toString();
     }
 
+    /** "Form 16 Part B" up to FY 2025-26, "Form 130 Part C" from tax year 2026-27. */
+    static String partName(TdsLaw law) {
+        return law.cite("Form 16") + " " + law.cite("Part B");
+    }
+
     private static void sheet(StringBuilder b, Form16 f, boolean pageBreak) {
+        TdsLaw law = f.law();
         b.append("<section class=\"page").append(pageBreak ? " brk" : "").append("\">\n");
-        b.append("<h1>Part B — details of salary paid and tax deducted</h1>\n")
-                .append("<p class=\"legend\">Annexure to the certificate under s.203 of the Income-tax Act, 1961")
-                .append(" read with rule 31, for tax deducted from salary under s.192. ")
-                .append(esc(f.financialYear())).append(", ").append(esc(f.assessmentYearNote())).append(".</p>\n");
+        b.append("<h1>").append(law.cite("Part B")).append(" — details of salary paid and tax deducted</h1>\n")
+                .append("<p class=\"legend\">Annexure to the certificate in ").append(law.cite("Form 16"))
+                .append(" under s.").append(law.cite("203")).append(" of the ").append(law.title())
+                .append(" read with ").append(law.cite("rule 31")).append(", for tax deducted from salary under s.")
+                .append(law.cite("192")).append(", for ")
+                .append(esc(f.financialYear() + f.assessmentYearNote())).append(".</p>\n");
 
         b.append("<table class=\"meta\">\n");
         meta(b, "Employer", f.deductor().name());
@@ -183,9 +204,9 @@ public final class ReturnLayout {
         meta(b, "Address", f.deductor().address());
         meta(b, "Employee", f.name());
         meta(b, "PAN of the employee", f.pan());
-        meta(b, "Financial year", f.financialYear() + " (" + f.assessmentYearNote() + ")");
-        meta(b, "Regime applied", f.detail().regime().label());
-        meta(b, "Certificate due by", f.due() + " (rule 31)");
+        meta(b, law == TdsLaw.ACT_1961 ? "Financial year" : "Year", f.financialYear() + f.assessmentYearNote());
+        meta(b, "Regime applied", f.detail().regime().label(law));
+        meta(b, "Certificate due by", f.due() + " (" + law.cite("rule 31") + ")");
         meta(b, "Worked out on", String.valueOf(f.compiledOn()));
         b.append("</table>\n");
 
@@ -205,9 +226,9 @@ public final class ReturnLayout {
         b.append("</tbody>\n</table>\n");
 
         b.append("<h2>Tax deducted, quarter by quarter</h2>\n")
-                .append("<p class=\"legend\">From this tool's own register. Part A of the certificate is")
-                .append(" generated and signed by TRACES from the accepted statements — check these figures")
-                .append(" against the Part A you download, and issue the two together.</p>\n")
+                .append("<p class=\"legend\">From this tool's own register. The quarterly summary, ").append(law.cite("Part A"))
+                .append(" of ").append(law.cite("Form 16")).append(", is generated by TRACES from the accepted")
+                .append(" statements — check these figures against the certificate you download.</p>\n")
                 .append("<table class=\"index\">\n<thead><tr><th>Quarter</th><th class=\"num\">Deducted (₹)</th>")
                 .append("<th class=\"num\">Under a challan (₹)</th><th>Reconciled</th></tr></thead>\n<tbody>\n");
         for (Form16.QuarterLine q : f.quarters()) {
@@ -232,7 +253,7 @@ public final class ReturnLayout {
         b.append("<p class=\"legend\">").append(esc(DISCLAIMER))
                 .append(" Rates, slabs, limits and due dates are the editable parameters of this tool — verify")
                 .append(" them against the Finance Act for the year certified and the utility you file with.")
-                .append(" Prepared with Form 16 &amp; 24Q/26Q TDS Return Prep (Open MSME).</p>\n")
+                .append(" Prepared with TDS Return Prep (Open MSME).</p>\n")
                 .append("</section>\n");
     }
 

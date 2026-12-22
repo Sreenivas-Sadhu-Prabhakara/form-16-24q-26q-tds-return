@@ -88,6 +88,13 @@
     names.forEach(function (n) { byId(prefix + n).value = src && src[n] != null ? src[n] : ""; });
   }
 
+  /* Section numbers in labels follow the Act of the period on screen. */
+  function applyCites(root, cites) {
+    root.querySelectorAll("[data-cite]").forEach(function (n) {
+      n.textContent = cites[n.getAttribute("data-cite")];
+    });
+  }
+
   /* ---------- state ---------- */
 
   function loadState() {
@@ -102,6 +109,7 @@
       drawDeductees();
       drawStatements();
       drawParams();
+      drawOutdated();
       fillEmployees();
       if (!byId("o-fy").value) {
         var cur = s.currentQuarter.split("-");
@@ -135,7 +143,7 @@
       t.appendChild(row([
         d.panValid ? pan : chip(d.pan + " — not a PAN", "red"),
         d.name,
-        "Form " + d.form + (d.panStatus ? " · " + d.panStatus : ""),
+        "Form " + d.formNames + (d.panStatus ? " · " + d.panStatus : ""),
         d.rows,
         { cls: "num", text: rupees(d.deducted) },
         d.note,
@@ -171,7 +179,7 @@
     state.statements.forEach(function (s) {
       var status = s.ready ? chip("reconciles", "green")
         : chip(s.blockers + " to fix", "red");
-      var tr = row([s.label, s.form, s.rows, { cls: "num", text: rupees(s.deducted) }, s.due,
+      var tr = row([s.label, s.formName, s.rows, { cls: "num", text: rupees(s.deducted) }, s.due,
         s.filedOn || "—", status,
         button("Open", function () { openQuarter(s.quarter, s.form); })]);
       if (open && open.quarter === s.quarter && open.form === s.form) tr.className = "sel";
@@ -201,7 +209,7 @@
 
   function drawStatement() {
     byId("statement-panel").hidden = false;
-    byId("statement-title").textContent = "Form " + open.form + " · " + open.quarterLabel;
+    byId("statement-title").textContent = "Form " + open.formName + " · " + open.quarterLabel;
     var v = byId("verdict");
     clear(v);
     v.className = "result-primary " + (open.ready ? "verdict-ok" : "verdict-bad");
@@ -219,11 +227,21 @@
       { cls: "num", text: rupees(open.totals.cess) }, { cls: "num", text: rupees(open.totals.deducted) }]));
     t.appendChild(row([{ text: "Challans (tax + surcharge + cess)" }, "", "", "", "",
       { cls: "num", text: rupees(open.totals.challanDeductionPart) }]));
-    t.appendChild(row([{ text: "Interest u/s 201(1A): due / in challans" }, "", "", "",
+    t.appendChild(row([{ text: "Interest u/s " + open.cites["201(1A)"] + ": due / in challans" }, "", "", "",
       { cls: "num", text: rupees(open.totals.interestDue) },
       { cls: "num", text: rupees(open.totals.challanInterest) }]));
-    t.appendChild(row([{ text: "Fee u/s 234E: due / in challans" }, "", "", "",
+    t.appendChild(row([{ text: "Fee u/s " + open.cites["234E"] + ": due / in challans" }, "", "", "",
       { cls: "num", text: rupees(open.totals.feeDue) }, { cls: "num", text: rupees(open.totals.challanFee) }]));
+
+    applyCites(byId("statement-panel"), open.cites);
+    byId("r-section-label").textContent = open.sectionLabel;
+    var list = byId("sections");
+    clear(list);
+    open.sectionChoices.forEach(function (c) {
+      var o = el("option", "", c.label);
+      o.value = c.value;
+      list.appendChild(o);
+    });
 
     drawChallans();
     drawRows();
@@ -334,7 +352,7 @@
     if (!open.rows.length) {
       t.appendChild(row(["No deductee row in this quarter yet."]));
     } else {
-      t.appendChild(row(["Id", "Deductee", "Sec.", "Paid (₹)", "Deducted (₹)", "Rate %", "Credited",
+      t.appendChild(row(["Id", "Deductee", open.sectionLabel, "Paid (₹)", "Deducted (₹)", "Rate %", "Credited",
         "Deducted on", "Due", "Challan", "Late", "Interest (₹)", ""], true));
       open.rows.forEach(function (r) {
         var who = r.panValid ? r.name + " · " + r.pan : chip(r.pan + " — not a PAN", "red");
@@ -359,7 +377,7 @@
     });
     sel.value = keep;
     if (!sel.options.length) {
-      var empty = el("option", "", "— add a deductee for Form " + open.form + " first —");
+      var empty = el("option", "", "— add a deductee for Form " + open.formName + " first —");
       empty.value = "";
       sel.appendChild(empty);
     }
@@ -403,7 +421,7 @@
       .then(function (s) { flash("Filing date recorded.", "ok"); return refresh(s); }).catch(fail);
   });
 
-  /* ---------- Form 16 Part B ---------- */
+  /* ---------- the salary certificate ---------- */
 
   var SALARY = ["regime", "salary17x1", "perquisites17x2", "profitsInLieu17x3", "exemptUnderSection10",
     "exemptNote", "entertainment16xii", "professionalTax16xiii", "otherIncome192x2B", "housePropertyLoss",
@@ -452,8 +470,9 @@
     }).catch(fail);
   }
 
-  function drawForm16() {
+  function drawForm16(keepInputs) {
     byId("f16-panel").hidden = false;
+    applyCites(byId("f16-panel"), f16.cites);
     var v = byId("f16-verdict");
     clear(v);
     v.className = "result-primary " + (f16.ready ? "verdict-ok" : "verdict-bad");
@@ -463,7 +482,7 @@
       ? " Still to deduct: ₹" + rupees(f16.shortfall)
       : (Number(f16.shortfall) < 0 ? " Deducted in excess: ₹" + rupees(String(f16.shortfall).slice(1))
         : " Fully deducted.")));
-    fill("s-", SALARY, f16.salary);
+    if (!keepInputs) fill("s-", SALARY, f16.salary);
 
     var t = byId("f16-lines");
     clear(t);
@@ -517,6 +536,32 @@
       t.appendChild(row([p.label, input, p.note]));
     });
   }
+
+  /* Saved figures that belong to another year: shown, and replaced only when asked. */
+  function drawOutdated() {
+    var list = byId("outdated");
+    clear(list);
+    byId("outdated-panel").hidden = !state.outdated.length;
+    state.outdated.forEach(function (o) {
+      var li = el("li", "warn");
+      li.appendChild(el("strong", "", o.label));
+      li.appendChild(document.createTextNode(" Saved: " + o.saved + ", which " + o.why + ". Current: " + o.current + "."));
+      list.appendChild(li);
+    });
+  }
+
+  byId("outdated-take").addEventListener("click", function () {
+    var body = {};
+    state.outdated.forEach(function (o) { body[o.key] = o.current; });
+    api("PUT", "/api/params", body).then(loadState).then(function () {
+      flash("The current figures are saved and in use.", "ok");
+      if (!f16) return null;
+      return api("GET", "/api/form16" + q({ fy: f16.fyStartYear, pan: f16.pan })).then(function (f) {
+        f16 = f;
+        drawForm16(true);
+      });
+    }).catch(fail);
+  });
 
   byId("params-reset").addEventListener("click", function () { drawParams(); flash("", null); });
 

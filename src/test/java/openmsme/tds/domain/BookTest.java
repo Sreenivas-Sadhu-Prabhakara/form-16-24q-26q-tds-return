@@ -16,7 +16,7 @@ class BookTest {
     @Test
     void aRowTakesItsFormFromTheDeductee() {
         Book b = Fixtures.book();
-        Deduction salary = b.addDeduction(EMPLOYEE, "192", Money.parse("60000"), Money.parse("2000"), 0, 0,
+        Deduction salary = b.addDeduction(EMPLOYEE, "1002", Money.parse("60000"), Money.parse("2000"), 0, 0,
                 LocalDate.parse("2026-07-31"), LocalDate.parse("2026-07-31"), "", "");
         Deduction vendor = b.addDeduction(VENDOR, "194c", Money.parse("100000"), Money.parse("1000"), 0, 0,
                 LocalDate.parse("2026-07-10"), LocalDate.parse("2026-07-10"), "", "");
@@ -30,7 +30,7 @@ class BookTest {
     @Test
     void aRowCannotPointAtAChallanThatIsNotThere() {
         Book b = Fixtures.book();
-        assertThrows(IllegalArgumentException.class, () -> b.addDeduction(VENDOR, "194C", Money.parse("1000"),
+        assertThrows(IllegalArgumentException.class, () -> b.addDeduction(VENDOR, "1023", Money.parse("1000"),
                 Money.parse("10"), 0, 0, LocalDate.parse("2026-07-10"), LocalDate.parse("2026-07-10"),
                 "C99", ""));
         assertThrows(IllegalArgumentException.class, () -> b.addDeduction("ZZZPZ9999Z", "194C",
@@ -98,10 +98,10 @@ class BookTest {
     void aRowRefusesFiguresThatCannotBeTrue() {
         Book b = Fixtures.book();
         // Tax deducted before the amount was paid.
-        assertThrows(IllegalArgumentException.class, () -> b.addDeduction(VENDOR, "194C", Money.parse("1000"),
+        assertThrows(IllegalArgumentException.class, () -> b.addDeduction(VENDOR, "1023", Money.parse("1000"),
                 Money.parse("10"), 0, 0, LocalDate.parse("2026-07-10"), LocalDate.parse("2026-07-09"), "", ""));
         // More tax than the payment.
-        assertThrows(IllegalArgumentException.class, () -> b.addDeduction(VENDOR, "194C", Money.parse("100"),
+        assertThrows(IllegalArgumentException.class, () -> b.addDeduction(VENDOR, "1023", Money.parse("100"),
                 Money.parse("200"), 0, 0, LocalDate.parse("2026-07-10"), LocalDate.parse("2026-07-10"), "", ""));
         // No section.
         assertThrows(IllegalArgumentException.class, () -> b.addDeduction(VENDOR, " ", Money.parse("100"),
@@ -112,9 +112,9 @@ class BookTest {
     @Test
     void quartersInUseComeBackNewestFirst() {
         Book b = Fixtures.book();
-        b.addDeduction(VENDOR, "194C", Money.parse("1000"), Money.parse("10"), 0, 0,
+        b.addDeduction(VENDOR, "1023", Money.parse("1000"), Money.parse("10"), 0, 0,
                 LocalDate.parse("2026-07-10"), LocalDate.parse("2026-07-10"), "", "");
-        b.addDeduction(VENDOR, "194C", Money.parse("1000"), Money.parse("10"), 0, 0,
+        b.addDeduction(VENDOR, "1023", Money.parse("1000"), Money.parse("10"), 0, 0,
                 LocalDate.parse("2027-01-10"), LocalDate.parse("2027-01-10"), "", "");
         assertEquals(java.util.List.of(new Quarter(2026, 4), Q2), b.quartersInUse());
     }
@@ -129,6 +129,6 @@ class BookTest {
         assertThrows(IllegalArgumentException.class, () -> b.params().edit(java.util.Map.of("cessBps", "x")));
         assertThrows(IllegalArgumentException.class,
                 () -> b.params().edit(java.util.Map.of("statementDue", "07-31, 10-31")));
-        assertEquals(21, b.params().describe().size());
+        assertEquals(24, b.params().describe().size());
     }
 }

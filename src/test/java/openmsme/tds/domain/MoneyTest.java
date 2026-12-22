@@ -48,10 +48,13 @@ class MoneyTest {
     }
 
     @Test
-    void totalIncomeRoundsDownToTheStep() {
-        assertEquals(Money.parse("523450"), Money.roundDownToRupees(Money.parse("523456.78"), 10));
-        assertEquals(Money.parse("523450"), Money.roundDownToRupees(Money.parse("523459"), 10));
-        assertEquals(Money.parse("523460"), Money.roundDownToRupees(Money.parse("523460"), 10));
-        assertEquals(0L, Money.roundDownToRupees(Money.parse("9"), 10));
+    void totalIncomeRoundsToTheNearestStep() {
+        assertEquals(Money.parse("523460"), Money.roundToRupees(Money.parse("523456.78"), 10));
+        assertEquals(Money.parse("523460"), Money.roundToRupees(Money.parse("523455"), 10), "five goes up");
+        // Paise are dropped before the last digit is looked at.
+        assertEquals(Money.parse("523450"), Money.roundToRupees(Money.parse("523454.99"), 10));
+        assertEquals(Money.parse("523460"), Money.roundToRupees(Money.parse("523460"), 10));
+        assertEquals(Money.parse("10"), Money.roundToRupees(Money.parse("9"), 10));
+        assertEquals(Money.parse("9"), Money.roundToRupees(Money.parse("9.99"), 1));
     }
 }

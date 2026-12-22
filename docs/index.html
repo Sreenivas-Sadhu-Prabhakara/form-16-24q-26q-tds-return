@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
 <title>Form 16 &amp; 24Q/26Q TDS Return Prep · Open MSME</title>
-<meta name="description" content="A free, local tool for small firms' accountants: keep the salary and vendor TDS deduction register and the challans, reconcile them challan by challan before the statement goes out, see the s.201(1A) interest and s.234E fee your figures imply, and work out Form 16 Part-B.">
+<meta name="description" content="A free, local tool for small firms' accountants: keep the salary and vendor TDS deduction register and the challans, reconcile them challan by challan before the statement goes out, see the interest and late fee your figures imply, and work out the Form 130 computation. Forms 138 and 140 from April 2026, 24Q and 26Q before.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <script src="assets/theme-init.js"></script>
 <link rel="stylesheet" href="assets/style.css">
@@ -27,11 +27,11 @@
 
   <section class="hero">
     <p class="eyebrow">Services · accountants and payroll · India</p>
-    <h1>Form 16 and 24Q/26Q TDS return prep</h1>
-    <p class="lede">A quarterly TDS statement comes back as a demand for one of a handful of reasons: a deductee row sits under a challan that does not cover it, a row sits under no challan at all, tax was deducted or deposited late and the interest was never paid, or the statement itself went in late without the fee. This tool keeps the deduction register and the challans side by side, reconciles them challan by challan, and will not call a quarter ready while any of those is true. At the year end it works out Form 16 Part-B for each employee from the same register.</p>
+    <h1>TDS return prep: Forms 138, 140 and 130</h1>
+    <p class="lede">A quarterly TDS statement comes back as a demand for one of a handful of reasons: a deductee row sits under a challan that does not cover it, a row sits under no challan at all, tax was deducted or deposited late and the interest was never paid, or the statement itself went in late without the fee. This tool keeps the deduction register and the challans side by side, reconciles them challan by challan, and will not call a quarter ready while any of those is true. At the year end it works out the salary certificate for each employee from the same register. Tax deducted from <strong>1 April 2026</strong> goes on Forms 138 (was 24Q) and 140 (was 26Q), with Form 130 (was 16); quarters up to March 2026 stay on the old forms. The tool does both and picks by the date.</p>
     <div class="who">
       <span class="pill">Small firms' accountants and payroll processors</span>
-      <span class="pill reg">s.192 · s.200(3) · s.201(1A) · s.203 · s.234E · rules 30, 31, 31A · TRACES</span>
+      <span class="pill reg">ss.392 · 393 · 395 · 397 · 398 · 427 · rules 215, 218, 219 (from 1 April 2026) · TRACES</span>
       <span class="pill">One jar, runs on your own machine</span>
     </div>
   </section>
@@ -39,63 +39,64 @@
   <div class="prose">
 
     <div class="note">
-      <p><strong>What this tool is not.</strong> It is a working paper for the person who prepares the return, not a filing utility. It does not write the file the Return Preparation Utility or the File Validation Utility reads, and the certificate it prints is not the notified Form 16 layout — <strong>everything it exports is in its own layout, clearly labelled as such, in one file of the source so a correction touches one place</strong>. It picks no section and no rate: you enter what you have decided to deduct and it checks that the register, the challans and the certificate agree with each other. Every rate, slab, cap and due date in it is a parameter you edit and must verify against the current FVU/RPU and the Finance Act for the year you are working on.</p>
+      <p><strong>What this tool is not.</strong> It is a working paper for the person who prepares the return, not a filing utility. It does not write the file the Return Preparation Utility or the File Validation Utility reads, and the certificate it prints is not the notified Form 130 or Form 16 layout — <strong>everything it exports is in its own layout, clearly labelled as such, in one file of the source so a correction touches one place</strong>. It picks no section, payment code or rate: you enter what you have decided to deduct and it checks that the register, the challans and the certificate agree with each other. Every rate, slab, cap and due date in it is a parameter you edit and must verify against the current FVU/RPU and the Finance Act for the year you are working on.</p>
     </div>
 
     <h2>What it does</h2>
-    <p><strong>It keeps the register.</strong> One row per payment or credit: who it went to (by PAN), the section you are deducting under, the amount paid, the tax, surcharge and cess deducted, the date it was paid or credited, the date tax was deducted, and the challan it was deposited under. An <em>employee</em>'s rows go in Form 24Q under s.192; a <em>vendor</em>'s go in Form 26Q. The statement for a quarter is the rows whose tax was deducted in that quarter.</p>
+    <p><strong>It keeps the register.</strong> One row per payment or credit: who it went to (by PAN), the section or payment code you are deducting under, the amount paid, the tax, surcharge and cess deducted, the date it was paid or credited, the date tax was deducted, and the challan it was deposited under. An <em>employee</em>'s rows go in Form 138 under s.392; a <em>vendor</em>'s go in Form 140 (before April 2026, Form 24Q under s.192 and Form 26Q). An old section number on a payment from 1 April 2026 blocks the statement, and the message names the payment code that replaced it. The statement for a quarter is the rows whose tax was deducted in that quarter.</p>
 
     <p><strong>It reconciles the challans.</strong> Each challan goes in as it appears on the counterfoil — BSR code, serial number, date of deposit, and the breakup of tax, surcharge, cess, interest, fee and others. The rows allocated to a challan must not add up to more than the tax, surcharge and cess in it. When they do, the tool names the challan and the exact shortfall and refuses to call the statement ready, because that is the short payment a demand is raised for. A challan with an unallocated balance left on it is a warning, not a blocker — there is probably a row you have not entered yet.</p>
 
-    <p><strong>It computes the interest and the fee the figures imply.</strong> Row by row: interest under s.201(1A)(i) where tax was deducted after the amount was paid or credited, and under s.201(1A)(ii) where it was deposited after the due date. It then compares the total against the interest actually sitting in this quarter's challans and blocks the statement on the difference — short-paid interest is its own demand. If the statement is late, it works out the fee under s.234E against the due date and tells you how much of it is not yet in a challan.</p>
+    <p><strong>It computes the interest and the fee the figures imply.</strong> Row by row: interest where tax was deducted after the amount was paid or credited, and where it was deposited after the due date (s.398, formerly s.201(1A)). It then compares the total against the interest actually sitting in this quarter's challans and blocks the statement on the difference — short-paid interest is its own demand. If the statement is late, it works out the fee (s.427, formerly s.234E) against the due date and tells you how much of it is not yet in a challan.</p>
 
-    <p><strong>It works out Form 16 Part-B.</strong> Gross salary, exemptions under s.10, the deductions under s.16, other income reported under s.192(2B), the house-property loss set off, Chapter VI-A, total income, the slabs, the s.87A rebate, cess, relief under s.89, and against that the tax actually deducted — taken from the 24Q rows for that PAN in the year. The shortfall still to be deducted, or the excess, is the last line. Every employee prints in one job, one page each.</p>
+    <p><strong>It works out the salary certificate.</strong> Part C of Form 130, or Part B of Form 16 for FY 2025-26 and earlier. Gross salary, exemptions, the standard deduction and tax on employment, other income reported by the employee, the house-property loss set off, Chapter VIII (was VI-A) deductions, total income, the slabs of that year, the rebate with its marginal relief, cess, arrears relief, and against that the tax actually deducted — taken from the salary rows for that PAN in the year. The shortfall still to be deducted, or the excess, is the last line. Every employee prints in one job, one page each.</p>
 
     <h2>Who it's for</h2>
-    <p>The accountant or payroll processor at a small firm in India who prepares 24Q and 26Q every quarter and issues Form 16 in June, usually in a spreadsheet, and keys the result into the Return Preparation Utility. It is for the checking that happens before that keying.</p>
+    <p>The accountant or payroll processor at a small firm in India who prepares the salary and non-salary TDS statements every quarter and issues the salary certificate in June, usually in a spreadsheet, and keys the result into the Return Preparation Utility. It is for the checking that happens before that keying.</p>
 
     <h2>The rules it implements</h2>
-    <p>Each rule below is named by its real section or rule number. <strong>The figures beside them are editable parameters, pre-filled only as a starting point.</strong> Rates, limits, slabs and due dates change with each Finance Act, and the validation utility you file with is what the department will accept — check each one and edit it where it differs.</p>
+    <p>The 2025 Act applies where the earlier of credit or payment is on or after 1 April 2026; before that the 1961 Act does, including for later corrections. The source of each rule is in the <a href="https://github.com/Sreenivas-Sadhu-Prabhakara/form-16-24q-26q-tds-return#the-named-rules-it-implements">README</a>. <strong>The figures beside them are editable parameters, pre-filled only as a starting point.</strong> Rates, limits, slabs and due dates change with each Finance Act, and the validation utility you file with is what the department will accept — check each one and edit it where it differs.</p>
     <div tabindex="0" class="tablewrap">
     <table class="breakdown">
-      <tr><td><strong>Rule</strong></td><td><strong>What the tool does with it</strong></td></tr>
-      <tr><td>s.192 — tax deducted from salary</td><td>Employee rows go in Form 24Q and end in a Form 16; a shortfall against the year's liability is flagged as something the employer still has to deduct.</td></tr>
-      <tr><td>s.200(3) with rule 31A — quarterly statements</td><td>Form 24Q (salary) and Form 26Q (non-salary payments to residents) per quarter, with editable due dates.</td></tr>
-      <tr><td>rule 30 — time of payment to the government</td><td>The deposit due date for each row: the 7th of the following month, and for March a later date — both editable.</td></tr>
-      <tr><td>s.201(1A)(i) — late deduction</td><td>Interest a month, or part of a month, from the date the amount was paid or credited to the date tax was deducted.</td></tr>
-      <tr><td>s.201(1A)(ii) — late deposit</td><td>Interest a month, or part of a month, from the <em>date of deduction</em> to the date of deposit, once the due date is missed.</td></tr>
-      <tr><td>s.234E — fee for a late statement</td><td>A fee for every day of delay, <strong>capped at the tax deductible in that statement</strong> — the cap is part of the section.</td></tr>
-      <tr><td>s.203 with rule 31 — certificate of deduction</td><td>The Part-B computation, with the certificate's own due date.</td></tr>
-      <tr><td>s.16(ia), s.16(ii), s.16(iii) — deductions from salary</td><td>Standard deduction (the lower of the limit and the salary itself), entertainment allowance and tax on employment, as entered.</td></tr>
-      <tr><td>s.71(3A) — house-property loss against salary</td><td>The set-off is capped; the cap is a parameter.</td></tr>
-      <tr><td>s.80CCE, s.80CCD(1B) — Chapter VI-A ceilings</td><td>The 80C family and the additional NPS deduction are each capped, and the capping is shown on the line.</td></tr>
-      <tr><td>s.115BAC — the concessional regime</td><td>Its own slabs, standard deduction and s.87A figures. Whether Chapter VI-A deductions other than the employer's NPS contribution are allowed under it is itself a parameter.</td></tr>
-      <tr><td>s.87A — rebate</td><td>The lower of the tax and the maximum rebate, where total income is within the ceiling.</td></tr>
-      <tr><td>s.288A — rounding of total income</td><td>Total income is rounded <strong>down</strong> to a step you set. Confirm the rounding your utility applies.</td></tr>
-      <tr><td>Structure of a PAN and of a TAN</td><td>Five letters, four digits, one letter; and four letters, five digits, one letter. Only the structure — whether a PAN exists or is active is something only the department can say.</td></tr>
+      <tr><td><strong>Rule from 1 April 2026</strong></td><td><strong>Before</strong></td><td><strong>What the tool does with it</strong></td></tr>
+      <tr><td>s.392 — tax deducted from salary</td><td>s.192</td><td>Employee rows go in Form 138 (24Q) and end in a Form 130 (16); a shortfall against the year's liability is flagged as something the employer still has to deduct.</td></tr>
+      <tr><td>s.397(3)(b) with rule 219 — quarterly statements</td><td>s.200(3), rule 31A</td><td>Form 138 (salary) and Form 140 (non-salary payments to residents) per quarter, with editable due dates: 31 July, 31 October, 31 January, 31 May.</td></tr>
+      <tr><td>s.393 — payment codes</td><td>ss.193 to 194T</td><td>A payment from 1 April 2026 carries a four-digit code: contractor 1023 or 1024, commission 1006, rent 1008 or 1009, technical 1026, professional 1027, director 1028, goods 1031, e-commerce 1035.</td></tr>
+      <tr><td>rule 218 — time of payment to the government</td><td>rule 30</td><td>The deposit due date for each row: the 7th of the following month, and 30 April for March — both editable.</td></tr>
+      <tr><td>s.398 — late deduction</td><td>s.201(1A)(i)</td><td>1% a month, or part of a month, from the date the amount was paid or credited to the date tax was deducted.</td></tr>
+      <tr><td>s.398 — late deposit</td><td>s.201(1A)(ii)</td><td>1.5% a month, or part of a month, from the <em>date of deduction</em> to the date of deposit, once the due date is missed.</td></tr>
+      <tr><td>s.427 — fee for a late statement</td><td>s.234E</td><td>₹200 for every day of delay, <strong>capped at the tax deductible in that statement</strong>.</td></tr>
+      <tr><td>s.395 with rule 215 — certificate of deduction</td><td>s.203, rule 31</td><td>The computation in Form 130 Part C (Form 16 Part B), due 15 June.</td></tr>
+      <tr><td>s.19(1) — deductions from salary</td><td>s.16(ia), (ii), (iii)</td><td>Standard deduction (the lower of the limit and the salary itself), entertainment allowance and tax on employment, as entered.</td></tr>
+      <tr><td>s.109(1)(b) — house-property loss against salary</td><td>s.71(3A)</td><td>The set-off is capped; the cap is a parameter.</td></tr>
+      <tr><td>s.123, s.124(3) — ceilings</td><td>s.80CCE, s.80CCD(1B)</td><td>The 80C family and the additional NPS deduction are each capped, and the capping is shown on the line.</td></tr>
+      <tr><td>s.202 — the new regime</td><td>s.115BAC</td><td>Its slabs, by the year of the salary: one set for FY 2024-25 (not checked against a published source; confirm before use), one from FY 2025-26 onward. Whether Chapter VIII (VI-A) deductions other than the employer's NPS contribution are allowed under it is itself a parameter.</td></tr>
+      <tr><td>s.156 — rebate, with marginal relief</td><td>s.87A</td><td>New regime: the whole tax up to ₹60,000 where total income is up to ₹12,00,000, for FY 2025-26 onward; ₹25,000 and ₹7,00,000 for FY 2024-25. Just above the ceiling the tax is held to the income over it. Old regime: ₹12,500 up to ₹5,00,000, with no such relief.</td></tr>
+      <tr><td>s.516 — rounding of total income</td><td>s.288A</td><td>Paise are dropped and total income is rounded to the <strong>nearest</strong> ₹10, ₹5 going up.</td></tr>
+      <tr><td>Structure of a PAN and of a TAN</td><td>the same</td><td>Five letters, four digits, one letter; and four letters, five digits, one letter. Only the structure — whether a PAN exists or is active is something only the department can say.</td></tr>
     </table>
     </div>
 
     <h3>How "a month or part of a month" is counted here</h3>
-    <p>Both limbs of s.201(1A) charge interest for every month <em>or part of a month</em>. This tool counts <strong>calendar months touched</strong>: tax deducted on 5 January and deposited on 10 February is two months, because part of January and part of February are each a month. That is the reckoning applied in practice, and it is this tool's rule, stated here so you can question the figure rather than trust it. Interest on late deposit runs from the date of deduction, not from the due date.</p>
+    <p>Interest is charged for every month <em>or part of a month</em>. This tool counts <strong>calendar months touched</strong>: tax deducted on 5 January and deposited on 10 February is two months, because part of January and part of February are each a month. That is the reckoning applied in practice, and it is this tool's rule, stated here so you can question the figure rather than trust it. Interest on late deposit runs from the date of deduction, not from the due date.</p>
 
     <h3>What the tool deliberately does not decide</h3>
-    <p>It does not pick the section, the rate or the threshold — those are a separate job, and the Open MSME family has a <a href="https://sreenivas-sadhu-prabhakara.github.io/tds-section-rate-picker-pan-206ab/">TDS section and rate picker</a> for it. It does not map your section to the department's nature-of-payment code, does not know the remark codes a lower-deduction certificate is filed under, does not compute surcharge or marginal relief (enter the surcharge if it applies), and does not model Form 27Q or 27EQ at all.</p>
+    <p>It does not pick the section, the rate or the threshold — those are a separate job, and the Open MSME family has a <a href="https://sreenivas-sadhu-prabhakara.github.io/tds-section-rate-picker-pan-206ab/">TDS section and rate picker</a> for it. It does not check that the code you enter fits the payment, does not know the remark codes a lower-deduction certificate is filed under, does not compute surcharge or the marginal relief on surcharge (enter the surcharge if it applies), and does not cover payments to non-residents or tax collected at source.</p>
 
     <h2>Worked example</h2>
-    <p>A fabrication firm pays ₹1,00,000 to a transporter on 10 July 2026 and deducts ₹1,000 the same day, but only deposits it on 20 September.</p>
-    <pre tabindex="0">Form 26Q · Q2 FY 2026-27 (Jul-Sep 2026)
-2 thing(s) would come back as a demand.  Due 2026-10-31 · not filed
+    <p>A fabrication firm pays ₹1,00,000 to an individual contractor (code 1023) on 10 July 2026 and deducts ₹1,000 the same day, but only deposits it on 20 September.</p>
+    <pre tabindex="0">Form 140 · Q2 tax year 2026-27 (Jul-Sep 2026)
+1 thing(s) would come back as a demand.  Due 2026-10-31 · not filed
 
-blocker  D2  the challan was deposited on 2026-09-20, 13 day(s) after the
-             due date of 2026-08-07
-warning  D2  interest of ₹30.00 under s.201(1A)(ii) — August and September,
-             1.5% each, from the date of deduction
-blocker      interest of ₹30.00 arises under s.201(1A) on these rows, but the
+warning  D2  deposited 44 day(s) after the due date of 2026-08-07: interest
+             of ₹45.00 under s.398 (3 month(s) or part, from the date of
+             deduction).
+blocker      interest of ₹45.00 arises under s.398 on these rows, but the
              challans in this statement carry only ₹0.00 of interest.
              Deposit the difference before filing.</pre>
-    <p>Add ₹30 of interest to the challan and the quarter reconciles. Forget to file until 10 November and a fee of ₹2,000 appears under s.234E — ₹200 a day for ten days — with a line saying none of it is in a challan yet.</p>
-    <p>At the year end, for an employee on ₹9,00,000 with ₹1,20,000 of exempt house rent allowance, ₹2,400 of professional tax and ₹1,50,000 under 80C, on the old regime: income chargeable under <em>Salaries</em> ₹7,27,600, total income ₹5,77,600, tax ₹28,020, no s.87A rebate at that income, cess ₹1,120.80, net tax ₹29,140.80. If only ₹7,000 has been deducted so far, the certificate says so: ₹22,140.80 still to be deducted from the remaining salary of the year.</p>
+    <p>July, August and September are each a month at 1.5%. Add ₹45 of interest to the challan and the quarter reconciles. Forget to file until 10 November and ten days at ₹200 would be ₹2,000; the fee under s.427 is capped at the ₹1,000 deducted, and a line says none of it is in a challan yet. The same payment made in March 2026 would be section 194C on Form 26Q, with s.201(1A) and s.234E.</p>
+    <p>At the year end, for an employee on ₹9,00,000 with ₹1,20,000 of exempt house rent allowance, ₹2,400 of professional tax and ₹1,50,000 under 80C, on the old regime: income chargeable under <em>Salaries</em> ₹7,27,600, total income ₹5,77,600, tax ₹28,020, no rebate at that income, cess ₹1,120.80, net tax ₹29,140.80. If only ₹7,000 has been deducted so far, the certificate says so: ₹22,140.80 still to be deducted from the remaining salary of the year.</p>
+    <p>On the new regime the year decides. A salary of ₹12,00,000 leaves total income of ₹11,25,000 after the ₹75,000 standard deduction: no tax for FY 2025-26 onward, because the rebate covers it. A salary of ₹12,85,000 leaves ₹12,10,000: the slabs give ₹61,500, but marginal relief holds the tax to the ₹10,000 above ₹12,00,000, so ₹10,400 with cess.</p>
 
     <h2>Install &amp; run</h2>
     <p>One jar, nothing outside the JDK — no Spring, no runtime dependencies. With Java 21 or later and Maven:</p>
@@ -117,8 +118,8 @@ mvn -q test</pre>
 
     <h2>Scope and accuracy</h2>
     <div class="note">
-      <p>It does <strong>not</strong> write an FVU or RPU file, and nothing it exports can be uploaded anywhere. It does not produce Part A of Form 16 — that is generated and signed by TRACES from your accepted 24Q statements, and the quarterly figures the tool prints are from your own register, to check against the Part A you download. It does not file, correct or revise a statement, does not read a conso file or a justification report, and does not talk to any portal.</p>
-      <p>It covers Form 24Q and 26Q only — not 27Q (payments to non-residents) or 27EQ (tax collected at source). It does not pick a section or a rate, does not apply s.206AA or s.206AB, does not compute surcharge or marginal relief, does not verify a PAN against the department, does not model lower-deduction certificates or their remark codes, and does not check Chapter VI-A sub-limits beyond the two ceilings named above.</p>
+      <p>It does <strong>not</strong> write an FVU or RPU file, and nothing it exports can be uploaded anywhere. It does not produce the quarterly summary in the certificate (Part B of Form 130, Part A of Form 16) — TRACES generates that from your accepted statements, and the quarterly figures the tool prints are from your own register, to check against the certificate you download. It does not file, correct or revise a statement, does not read a conso file or a justification report, and does not talk to any portal.</p>
+      <p>It covers Forms 138 and 140 (24Q and 26Q before April 2026) only — not payments to non-residents or tax collected at source. New-regime certificates start at FY 2024-25, and the rebate assumes a resident individual. It does not pick a section, a payment code or a rate, does not apply the higher rate for a missing PAN (s.397(2), formerly s.206AA), does not compute surcharge or the marginal relief on surcharge, does not verify a PAN against the department, does not model lower-deduction certificates or their remark codes, and does not check Chapter VIII (formerly VI-A) sub-limits beyond the two ceilings named above.</p>
       <p>Every rate, slab, cap, ceiling and due date is a parameter you set. The values it ships with are a starting point, not an authority: <strong>verify each against the current FVU/RPU and the Finance Act for the year you are certifying.</strong> It knows only what you typed in — a row dated or sectioned wrongly stays wrong.</p>
       <p>One user, one machine, no multi-user locking beyond the single process. Not tax advice.</p>
     </div>

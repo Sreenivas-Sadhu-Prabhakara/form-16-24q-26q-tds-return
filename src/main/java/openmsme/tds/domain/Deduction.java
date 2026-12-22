@@ -6,7 +6,9 @@ import java.time.LocalDate;
  * One deductee row: a payment or credit to one person, the tax deducted from
  * it, and the challan that tax was deposited under.
  *
- * <p>The section is text as the user typed it ("192", "194C", "194J"). The tool
+ * <p>The section is text as the user typed it: a section ("192", "194C") for
+ * amounts paid or credited before 1 April 2026, a payment code ("1002",
+ * "1023") from then on. {@link TdsLaw} checks which one belongs. The tool
  * neither picks the section nor the rate — that is a different job, and this
  * tool only reports the effective rate its figures imply.
  */
@@ -51,7 +53,7 @@ public final class Deduction {
         String s = section == null ? "" : section.trim().toUpperCase().replace("SECTION", "")
                 .replace("SEC", "").replace("S.", "").replace("§", "").trim();
         if (s.isEmpty()) {
-            throw new IllegalArgumentException("a row needs the section tax was deducted under");
+            throw new IllegalArgumentException("a row needs the section or payment code tax was deducted under");
         }
         this.form = form;
         this.pan = Pan.normalise(pan);
@@ -103,6 +105,11 @@ public final class Deduction {
 
     public LocalDate creditDate() {
         return creditDate;
+    }
+
+    /** The Act this payment falls under: the earlier of credit or payment decides, not the deduction. */
+    public TdsLaw law() {
+        return TdsLaw.on(creditDate);
     }
 
     public LocalDate deductionDate() {

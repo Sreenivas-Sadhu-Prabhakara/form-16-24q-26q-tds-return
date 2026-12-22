@@ -39,7 +39,7 @@ class StatementTest {
     @Test
     void allocatingMoreThanTheChallanIsAShortPayment() {
         Book b = Fixtures.reconciledQ2();
-        b.addDeduction(VENDOR, "194C", Money.parse("50000"), Money.parse("500"), 0, 0,
+        b.addDeduction(VENDOR, "1023", Money.parse("50000"), Money.parse("500"), 0, 0,
                 LocalDate.parse("2026-07-20"), LocalDate.parse("2026-07-20"), "C1", "invoice 119");
         Statement st = q2(b);
         assertFalse(st.ready());
@@ -53,7 +53,7 @@ class StatementTest {
         Book b = Fixtures.book();
         b.addChallan(FormType.Q26, "0510308", "00042", LocalDate.parse("2026-08-07"),
                 Money.parse("1000"), 0, 0, 0, 0, 0, "");
-        b.addDeduction(VENDOR, "194C", Money.parse("100000"), Money.parse("1000"), 0, 0,
+        b.addDeduction(VENDOR, "1023", Money.parse("100000"), Money.parse("1000"), 0, 0,
                 LocalDate.parse("2026-07-10"), LocalDate.parse("2026-07-10"), "", "");
         Statement st = q2(b);
         assertFalse(st.ready());
@@ -68,7 +68,7 @@ class StatementTest {
         Book b = Fixtures.book();
         Challan c = b.addChallan(FormType.Q24, "0510308", "1", LocalDate.parse("2026-08-07"),
                 Money.parse("2000"), 0, 0, 0, 0, 0, "");
-        b.addDeduction(EMPLOYEE, "192", Money.parse("60000"), Money.parse("2000"), 0, 0,
+        b.addDeduction(EMPLOYEE, "1002", Money.parse("60000"), Money.parse("2000"), 0, 0,
                 LocalDate.parse("2026-07-31"), LocalDate.parse("2026-07-31"), c.id(), "July salary");
         assertTrue(Statement.compile(b, Q2, FormType.Q24, TODAY).ready());
         // The row is 24Q, so the 26Q statement for the same quarter simply has nothing in it.
@@ -82,7 +82,7 @@ class StatementTest {
         Book b = Fixtures.book();
         Challan c = b.addChallan(FormType.Q26, "0510308", "00042", LocalDate.parse("2026-09-20"),
                 Money.parse("1000"), 0, 0, 0, 0, 0, "paid late");
-        b.addDeduction(VENDOR, "194C", Money.parse("100000"), Money.parse("1000"), 0, 0,
+        b.addDeduction(VENDOR, "1023", Money.parse("100000"), Money.parse("1000"), 0, 0,
                 LocalDate.parse("2026-07-10"), LocalDate.parse("2026-08-05"), c.id(), "");
         Statement st = q2(b);
         // Late deduction: July and August, 1% each = ₹20. Late deposit: August and September, 1.5% each = ₹30.
@@ -101,17 +101,17 @@ class StatementTest {
     }
 
     @Test
-    void aStatementFiledLateCarriesTheTwoThirtyFourEFee() {
+    void aStatementFiledLateCarriesTheLateFee() {
         Book b = Fixtures.book();
         Challan c = b.addChallan(FormType.Q26, "0510308", "00042", LocalDate.parse("2026-08-07"),
                 Money.parse("50000"), 0, 0, 0, 0, 0, "");
-        b.addDeduction(VENDOR, "194C", Money.parse("5000000"), Money.parse("50000"), 0, 0,
+        b.addDeduction(VENDOR, "1023", Money.parse("5000000"), Money.parse("50000"), 0, 0,
                 LocalDate.parse("2026-07-10"), LocalDate.parse("2026-07-10"), c.id(), "");
         b.setFiledOn(Q2, FormType.Q26, LocalDate.parse("2026-11-10"));
         Statement st = q2(b);
         assertEquals(Money.parse("2000"), st.totals().feeDue(), "10 days at ₹200");
         assertTrue(messages(st, Finding.Severity.WARNING).stream()
-                .anyMatch(m -> m.contains("s.234E") && m.contains("2,000.00")));
+                .anyMatch(m -> m.contains("s.427") && m.contains("2,000.00")));
         assertTrue(messages(st, Finding.Severity.WARNING).stream()
                 .anyMatch(m -> m.contains("not yet in any challan")));
         // The fee can never exceed the tax deductible in the statement.
@@ -133,7 +133,7 @@ class StatementTest {
         b.saveDeductee("PANNOTAVBL", "Unknown Vendor", Deductee.Kind.VENDOR, "");
         Challan c = b.addChallan(FormType.Q26, "051030", "", LocalDate.parse("2026-08-07"),
                 Money.parse("1000"), 0, 0, 0, 0, 0, "");
-        b.addDeduction("PANNOTAVBL", "194C", Money.parse("100000"), Money.parse("1000"), 0, 0,
+        b.addDeduction("PANNOTAVBL", "1023", Money.parse("100000"), Money.parse("1000"), 0, 0,
                 LocalDate.parse("2026-07-10"), LocalDate.parse("2026-07-10"), c.id(), "");
         Statement st = q2(b);
         assertFalse(st.ready());
@@ -149,11 +149,11 @@ class StatementTest {
     @Test
     void nothingDeductedOnAPaymentIsFlaggedButNotBlocked() {
         Book b = Fixtures.book();
-        b.addDeduction(VENDOR, "194C", Money.parse("25000"), 0, 0, 0,
+        b.addDeduction(VENDOR, "1023", Money.parse("25000"), 0, 0, 0,
                 LocalDate.parse("2026-07-10"), LocalDate.parse("2026-07-10"), "", "below the threshold");
         Statement st = q2(b);
         assertTrue(messages(st, Finding.Severity.WARNING).stream()
-                .anyMatch(m -> m.contains("nothing was deducted") && m.contains("s.194C")));
+                .anyMatch(m -> m.contains("nothing was deducted") && m.contains("code 1023")));
         // Nothing to allocate, so no challan blocker either.
         assertTrue(messages(st, Finding.Severity.BLOCKER).stream().noneMatch(m -> m.contains("not allocated")));
     }
@@ -163,7 +163,7 @@ class StatementTest {
         Book b = Fixtures.book();
         Challan c = b.addChallan(FormType.Q26, "0510308", "1", LocalDate.parse("2026-07-05"),
                 Money.parse("1000"), 0, 0, 0, 0, 0, "");
-        b.addDeduction(VENDOR, "194C", Money.parse("100000"), Money.parse("1000"), 0, 0,
+        b.addDeduction(VENDOR, "1023", Money.parse("100000"), Money.parse("1000"), 0, 0,
                 LocalDate.parse("2026-07-10"), LocalDate.parse("2026-07-10"), c.id(), "");
         assertTrue(messages(q2(b), Finding.Severity.BLOCKER).stream()
                 .anyMatch(m -> m.contains("before tax was deducted")));
@@ -174,7 +174,7 @@ class StatementTest {
         Book b = Fixtures.book();
         Challan c = b.addChallan(FormType.Q24, "0510308", "1", LocalDate.parse("2027-02-07"),
                 Money.parse("2000"), 0, 0, 0, 0, 0, "");
-        b.addDeduction(EMPLOYEE, "192", Money.parse("60000"), Money.parse("2000"), 0, 0,
+        b.addDeduction(EMPLOYEE, "1002", Money.parse("60000"), Money.parse("2000"), 0, 0,
                 LocalDate.parse("2027-01-31"), LocalDate.parse("2027-01-31"), c.id(), "January salary");
         Quarter q4 = new Quarter(2026, 4);
         Statement st = Statement.compile(b, q4, FormType.Q24, LocalDate.parse("2027-04-01"));
@@ -189,7 +189,7 @@ class StatementTest {
     @Test
     void aRowsQuarterIsTheQuarterTaxWasDeductedIn() {
         Book b = Fixtures.book();
-        b.addDeduction(VENDOR, "194C", Money.parse("100000"), Money.parse("1000"), 0, 0,
+        b.addDeduction(VENDOR, "1023", Money.parse("100000"), Money.parse("1000"), 0, 0,
                 LocalDate.parse("2026-06-28"), LocalDate.parse("2026-07-02"), "", "");
         assertEquals(0, Statement.compile(b, new Quarter(2026, 1), FormType.Q26, TODAY).rows().size());
         assertEquals(1, q2(b).rows().size());

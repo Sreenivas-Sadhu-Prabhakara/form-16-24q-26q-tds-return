@@ -76,10 +76,10 @@ public final class Money {
                 .divide(BigDecimal.valueOf(10_000L), 0, RoundingMode.HALF_UP).longValueExact();
     }
 
-    /** Rounds down to a whole multiple of {@code step} rupees — s.288A rounds total income to ₹10. */
-    public static long roundDownToRupees(long paise, int step) {
-        long unit = 100L * step;
-        return paise - Math.floorMod(paise, unit);
+    /** Drops the paise, then rounds to the nearest {@code step} rupees, half up — s.288A (now s.516), ₹10. */
+    public static long roundToRupees(long paise, int step) {
+        long rupees = paise / 100;
+        return (rupees + step / 2) / step * step * 100;
     }
 
     /** Adds, refusing a total that cannot be money. */

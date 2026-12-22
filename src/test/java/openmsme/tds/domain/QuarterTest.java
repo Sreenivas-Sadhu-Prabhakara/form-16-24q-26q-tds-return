@@ -27,8 +27,8 @@ class QuarterTest {
         Quarter q4 = new Quarter(2026, 4);
         assertEquals(LocalDate.of(2027, 1, 1), q4.firstDay());
         assertEquals(LocalDate.of(2027, 3, 31), q4.lastDay());
-        assertEquals("FY 2026-27", q4.financialYear());
-        assertEquals("Q4 FY 2026-27 (Jan-Mar 2027)", q4.label());
+        assertEquals("tax year 2026-27", q4.financialYear());
+        assertEquals("Q4 tax year 2026-27 (Jan-Mar 2027)", q4.label());
         assertEquals(LocalDate.of(2027, 3, 31), q4.fyLastDay());
         assertTrue(q4.contains(LocalDate.of(2027, 2, 14)));
         assertFalse(q4.contains(LocalDate.of(2026, 12, 31)));

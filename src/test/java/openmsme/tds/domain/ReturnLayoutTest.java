@@ -26,7 +26,7 @@ class ReturnLayoutTest {
     @Test
     void everyRecordKindIsTaggedInTheFirstColumn() {
         Book b = Fixtures.reconciledQ2();
-        b.addDeduction(Fixtures.VENDOR, "194C", Money.parse("50000"), Money.parse("500"), 0, 0,
+        b.addDeduction(Fixtures.VENDOR, "1023", Money.parse("50000"), Money.parse("500"), 0, 0,
                 LocalDate.parse("2026-07-20"), LocalDate.parse("2026-07-20"), "C1", "invoice 119");
         String csv = ReturnLayout.worksheetCsv(Statement.compile(b, Q2, FormType.Q26, TODAY));
         List<String> lines = csv.lines().toList();
@@ -42,7 +42,7 @@ class ReturnLayoutTest {
     @Test
     void aFormulaInANoteCannotRunInASpreadsheet() {
         Book b = Fixtures.book();
-        b.addDeduction(Fixtures.VENDOR, "194C", Money.parse("1000"), Money.parse("10"), 0, 0,
+        b.addDeduction(Fixtures.VENDOR, "1023", Money.parse("1000"), Money.parse("10"), 0, 0,
                 LocalDate.parse("2026-07-10"), LocalDate.parse("2026-07-10"), "",
                 "=HYPERLINK(\"http://x\",\"click\")");
         String csv = ReturnLayout.worksheetCsv(Statement.compile(b, Q2, FormType.Q26, TODAY));
@@ -57,8 +57,8 @@ class ReturnLayoutTest {
         String html = ReturnLayout.form16Html(List.of(Form16.compile(b, EMPLOYEE, 2026, TODAY)));
         assertFalse(html.contains("<script>alert"));
         assertTrue(html.contains("&lt;script&gt;"));
-        assertTrue(html.contains("Part B — details of salary paid and tax deducted"));
-        assertTrue(html.contains("s.203"));
+        assertTrue(html.contains("Part C — details of salary paid and tax deducted"));
+        assertTrue(html.contains("s.395 of the Income-tax Act, 2025"));
         assertTrue(html.contains("Annexure to the certificate"));
         assertTrue(html.contains(ReturnLayout.esc(ReturnLayout.DISCLAIMER)));
     }

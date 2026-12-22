@@ -5,7 +5,7 @@ import java.time.MonthDay;
 
 /**
  * A quarter of an Indian financial year, which runs 1 April to 31 March.
- * {@code fyStartYear} 2026 means FY 2026-27: Q1 April-June 2026, Q2 July-September,
+ * {@code fyStartYear} 2026 means tax year 2026-27: Q1 April-June 2026, Q2 July-September,
  * Q3 October-December, Q4 January-March 2027.
  */
 public record Quarter(int fyStartYear, int number) implements Comparable<Quarter> {
@@ -19,7 +19,7 @@ public record Quarter(int fyStartYear, int number) implements Comparable<Quarter
         }
     }
 
-    /** The quarter a date falls in. 1 January 2027 is Q4 of FY 2026-27. */
+    /** The quarter a date falls in. 1 January 2027 is Q4 of tax year 2026-27. */
     public static Quarter of(LocalDate d) {
         int fy = d.getMonthValue() >= 4 ? d.getYear() : d.getYear() - 1;
         int monthsIn = (d.getMonthValue() + 8) % 12;   // April -> 0, March -> 11
@@ -35,7 +35,7 @@ public record Quarter(int fyStartYear, int number) implements Comparable<Quarter
             }
             return new Quarter(Integer.parseInt(parts[0]), Integer.parseInt(parts[1]));
         } catch (NumberFormatException e) {
-            throw new IllegalArgumentException("quarter must look like 2026-1 (Q1 of FY 2026-27), not " + s);
+            throw new IllegalArgumentException("quarter must look like 2026-1 (April-June 2026), not " + s);
         }
     }
 
@@ -43,12 +43,17 @@ public record Quarter(int fyStartYear, int number) implements Comparable<Quarter
         return fyStartYear + "-" + number;
     }
 
-    /** "FY 2026-27" */
+    /** "FY 2025-26", or "tax year 2026-27" from 1 April 2026. */
     public String financialYear() {
-        return "FY " + fyStartYear + "-" + String.format("%02d", (fyStartYear + 1) % 100);
+        return TdsLaw.yearLabel(fyStartYear);
     }
 
-    /** "Q3 FY 2026-27 (Oct-Dec 2026)" */
+    /** The Act whose forms this quarter's statement is prepared on. */
+    public TdsLaw law() {
+        return TdsLaw.ofYear(fyStartYear);
+    }
+
+    /** "Q3 tax year 2026-27 (Oct-Dec 2026)" */
     public String label() {
         return "Q" + number + " " + financialYear() + " (" + shortMonths() + ")";
     }

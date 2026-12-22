@@ -8,8 +8,10 @@ import java.time.Clock;
 /**
  * Form 16 &amp; 24Q/26Q TDS Return Prep: keeps the salary and vendor deduction
  * register and the challans paid against it, reconciles the two challan by
- * challan, computes the s.201(1A) interest and the s.234E fee the figures
- * imply, and works out Form 16 Part-B for each employee. Serves a small web
+ * challan, computes the interest and late fee the figures imply (s.398 and s.427,
+ * formerly s.201(1A) and s.234E), and works out the computation in Form 130
+ * (Form 16 up to FY 2025-26) for each employee. Prepares Forms 138 and 140 from
+ * April 2026, 24Q and 26Q for earlier quarters. Serves a small web
  * interface on the loopback address and keeps everything in one JSON file.
  * Makes no outbound network connection.
  *

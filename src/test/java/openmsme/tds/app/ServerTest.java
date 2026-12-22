@@ -79,7 +79,7 @@ class ServerTest {
         assertEquals(1, ((List<?>) st.get("challans")).size());
 
         st = json(call("POST", "/api/deduction?q=2026-2&form=26Q",
-                "{\"pan\":\"AABCV5678G\",\"section\":\"194C\",\"amountPaid\":\"100000\",\"tds\":\"1000\","
+                "{\"pan\":\"AABCV5678G\",\"section\":\"1023\",\"amountPaid\":\"100000\",\"tds\":\"1000\","
                 + "\"creditDate\":\"2026-07-10\",\"deductionDate\":\"2026-07-10\",\"challanId\":\"C1\","
                 + "\"note\":\"invoice 118\"}"));
         assertEquals(Boolean.TRUE, st.get("ready"), String.valueOf(st.get("findings")));
@@ -90,13 +90,13 @@ class ServerTest {
         HttpResponse<String> csv = call("GET", "/api/worksheet.csv?q=2026-2&form=26Q", null);
         assertEquals(200, csv.statusCode());
         assertTrue(csv.headers().firstValue("Content-Disposition").orElse("")
-                .contains("tds-worksheet-26Q-2026-2.csv"));
+                .contains("tds-worksheet-140-2026-2.csv"));
         assertTrue(csv.body().contains("this tool's own layout"));
-        assertTrue(csv.body().contains("ROW,D2,26Q"));
+        assertTrue(csv.body().contains("ROW,D2,140"));
 
         // One row too many for the challan is a short payment.
         st = json(call("POST", "/api/deduction?q=2026-2&form=26Q",
-                "{\"pan\":\"AABCV5678G\",\"section\":\"194C\",\"amountPaid\":\"50000\",\"tds\":\"500\","
+                "{\"pan\":\"AABCV5678G\",\"section\":\"1023\",\"amountPaid\":\"50000\",\"tds\":\"500\","
                 + "\"creditDate\":\"2026-07-20\",\"deductionDate\":\"2026-07-20\",\"challanId\":\"C1\"}"));
         assertEquals(Boolean.FALSE, st.get("ready"));
         assertTrue(r(st).contains("short payment"), r(st));
@@ -113,7 +113,7 @@ class ServerTest {
         assertEquals("2026-10-15", state.get("today"));
         assertEquals(Boolean.TRUE, state.get("tanValid"));
         assertEquals(1, ((List<?>) state.get("statements")).size());
-        assertEquals(21, ((List<?>) state.get("params")).size());
+        assertEquals(24, ((List<?>) state.get("params")).size());
     }
 
     @SuppressWarnings("unchecked")
@@ -122,14 +122,14 @@ class ServerTest {
     }
 
     @Test
-    void worksOutAndPrintsFormSixteenPartB() throws Exception {
+    void worksOutAndPrintsTheSalaryCertificate() throws Exception {
         call("PUT", "/api/deductor", "{\"name\":\"Sunrise Fabricators\",\"tan\":\"BLRS12345B\"}");
         call("POST", "/api/deductee", "{\"pan\":\"ABCPK1234F\",\"name\":\"Anita Rao\",\"kind\":\"EMPLOYEE\"}");
         call("POST", "/api/challan?q=2026-2&form=24Q",
                 "{\"form\":\"24Q\",\"bsrCode\":\"0510308\",\"serial\":\"1\",\"depositDate\":\"2026-10-07\","
                 + "\"tds\":\"7000\"}");
         call("POST", "/api/deduction?q=2026-2&form=24Q",
-                "{\"pan\":\"ABCPK1234F\",\"section\":\"192\",\"amountPaid\":\"225000\",\"tds\":\"7000\","
+                "{\"pan\":\"ABCPK1234F\",\"section\":\"1002\",\"amountPaid\":\"225000\",\"tds\":\"7000\","
                 + "\"creditDate\":\"2026-09-30\",\"deductionDate\":\"2026-09-30\",\"challanId\":\"C1\"}");
 
         Map<String, Object> f = json(call("PUT", "/api/salary?pan=ABCPK1234F&fy=2026",
@@ -146,7 +146,7 @@ class ServerTest {
 
         HttpResponse<String> html = call("GET", "/api/form16.html?fy=2026&pan=ALL", null);
         assertEquals(200, html.statusCode());
-        assertTrue(html.body().contains("Part B — details of salary paid and tax deducted"));
+        assertTrue(html.body().contains("Part C — details of salary paid and tax deducted"));
         assertTrue(html.body().contains("Anita Rao"));
         assertTrue(html.body().contains("not a file format published by NSDL/Protean"));
     }
@@ -155,7 +155,7 @@ class ServerTest {
     void everyParameterCanBeChangedAndEverythingRecomputes() throws Exception {
         call("POST", "/api/deductee", "{\"pan\":\"AABCV5678G\",\"name\":\"Vinay\",\"kind\":\"VENDOR\"}");
         call("POST", "/api/deduction?q=2026-2&form=26Q",
-                "{\"pan\":\"AABCV5678G\",\"section\":\"194C\",\"amountPaid\":\"100000\",\"tds\":\"1000\","
+                "{\"pan\":\"AABCV5678G\",\"section\":\"1023\",\"amountPaid\":\"100000\",\"tds\":\"1000\","
                 + "\"creditDate\":\"2026-07-10\",\"deductionDate\":\"2026-08-20\"}");
         Map<String, Object> st = json(call("GET", "/api/statement?q=2026-2&form=26Q", null));
         assertEquals("20.00", ((Map<?, ?>) st.get("totals")).get("interestDue"), "1% for July and August");
@@ -174,13 +174,13 @@ class ServerTest {
     void reportsRuleViolationsAsClientErrors() throws Exception {
         call("POST", "/api/deductee", "{\"pan\":\"AABCV5678G\",\"name\":\"Vinay\",\"kind\":\"VENDOR\"}");
         HttpResponse<String> noChallan = call("POST", "/api/deduction?q=2026-2&form=26Q",
-                "{\"pan\":\"AABCV5678G\",\"section\":\"194C\",\"amountPaid\":\"1000\",\"tds\":\"10\","
+                "{\"pan\":\"AABCV5678G\",\"section\":\"1023\",\"amountPaid\":\"1000\",\"tds\":\"10\","
                 + "\"creditDate\":\"2026-07-10\",\"deductionDate\":\"2026-07-10\",\"challanId\":\"C9\"}");
         assertEquals(400, noChallan.statusCode());
         assertTrue(noChallan.body().contains("no challan C9"));
 
         HttpResponse<String> tooMuch = call("POST", "/api/deduction?q=2026-2&form=26Q",
-                "{\"pan\":\"AABCV5678G\",\"section\":\"194C\",\"amountPaid\":\"100\",\"tds\":\"200\","
+                "{\"pan\":\"AABCV5678G\",\"section\":\"1023\",\"amountPaid\":\"100\",\"tds\":\"200\","
                 + "\"creditDate\":\"2026-07-10\",\"deductionDate\":\"2026-07-10\"}");
         assertEquals(400, tooMuch.statusCode());
         assertTrue(tooMuch.body().contains("more than the amount paid"));
@@ -197,7 +197,7 @@ class ServerTest {
                 "{\"form\":\"26Q\",\"bsrCode\":\"0510308\",\"serial\":\"1\",\"depositDate\":\"2026-08-07\","
                 + "\"tds\":\"10\"}");
         call("POST", "/api/deduction?q=2026-2&form=26Q",
-                "{\"pan\":\"AABCV5678G\",\"section\":\"194C\",\"amountPaid\":\"1000\",\"tds\":\"10\","
+                "{\"pan\":\"AABCV5678G\",\"section\":\"1023\",\"amountPaid\":\"1000\",\"tds\":\"10\","
                 + "\"creditDate\":\"2026-07-10\",\"deductionDate\":\"2026-07-10\",\"challanId\":\"C1\"}");
         HttpResponse<String> busy = call("DELETE", "/api/challan?id=C1&q=2026-2&form=26Q", null);
         assertEquals(409, busy.statusCode(), busy.body());

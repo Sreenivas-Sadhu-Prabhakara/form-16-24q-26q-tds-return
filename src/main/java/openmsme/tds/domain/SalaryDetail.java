@@ -1,8 +1,8 @@
 package openmsme.tds.domain;
 
 /**
- * What one employee's Form 16 Part-B is worked out from, for one financial
- * year. Every figure is in paise and comes from the employer's own payroll —
+ * What one employee's Form 130 (Form 16 up to FY 2025-26) is worked out
+ * from, for one year. Every figure is in paise and comes from the employer's own payroll —
  * the tool does not guess any of it.
  *
  * <p>Surcharge is entered rather than computed: it applies only well above the
